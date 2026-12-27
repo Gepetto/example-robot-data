@@ -36,6 +36,25 @@ class HumanLoader(RobotLoader):
         "pinky": ((0.018618, -0.380, -0.196075), (0.192, 0.100, 0.105)),
     }
 
+    # The index finger's breadth and depth at its PIP and DIP joints, in hand lengths:
+    # callipers on 100 adults, "A three-dimensional anthropometric solid model of the
+    # hand based on landmark measurements", Ergonomics 2008, 51(4), table 3 (19.4 x 17.8
+    # and 17.0 x 14.0 mm for a hand of 178.1 mm).
+    finger_section: typing.ClassVar = {"pip": (0.1089, 0.0999), "dip": (0.0955, 0.0786)}
+    # The other fingers' over the index finger's (US Army database, table 1 there):
+    # (PIP breadth, PIP depth, DIP breadth, DIP depth). The thumb, which it leaves out,
+    # is given the index finger's.
+    finger_section_ratios: typing.ClassVar = {
+        "thumb": (1.0, 1.0, 1.0, 1.0),
+        "index": (1.0, 1.0, 1.0, 1.0),
+        "middle": (1.01, 1.03, 1.00, 1.03),
+        "ring": (0.94, 0.97, 0.93, 0.97),
+        "pinky": (0.82, 0.86, 0.85, 0.88),
+    }
+    # A hand's volume, in hand lengths cubed: the default person's, 0.45 kg at the
+    # 1160 kg/m3 of Dempster 1955. It shares the hand's mass with the fingers.
+    hand_volume = 0.0638
+
     def __init__(
         self,
         height: float | None = None,
@@ -1302,6 +1321,74 @@ class HumanLoader(RobotLoader):
         return dict(zip(meshes_names, scales))
 
     @classmethod
+    def get_dict_finger_sizes(cls, height: float, gender: str = "m") -> dict:
+        """
+        Each finger link's (depth, length, breadth): along its X, Y and Z axes.
+        A bone is as thick as its joints are, on average; the thumb, all along.
+        """
+        hand = cls.hand_length["f" if gender == "f" else "m"] * height
+        sizes = {}
+        for digit, (_, bones) in cls.hand_digits.items():
+            names = ("proximal", "middle", "distal")
+            pip, dip = (np.array(cls.finger_section[joint]) for joint in ("pip", "dip"))
+            ratios = cls.finger_section_ratios[digit]
+            pip, dip = pip * ratios[:2], dip * ratios[2:]
+            sections = (pip, (pip + dip) / 2, dip)
+            if digit == "thumb":
+                names, sections = ("metacarpal", "proximal", "distal"), (pip, pip, pip)
+            for name, bone, (breadth, depth) in zip(names, bones, sections):
+                for side in ("left", "right"):
+                    sizes[f"{side}_{digit}_{name}"] = hand * np.array(
+                        [depth, bone, breadth]
+                    )
+        return sizes
+
+    @classmethod
+    def get_dict_hand_inertias(
+        cls, height: float, weight: float, gender: str = "m"
+    ) -> dict:
+        """
+        The inertias of the fingers' links, cylinders of elliptical section, and of the
+        palm, a box from the wrist to the knuckles with the rest of the hand's mass:
+        together they weigh what the hand does without fingers. Not rounded: a finger's
+        last link weighs a few grams.
+        """
+        hand = cls.hand_length["f" if gender == "f" else "m"] * height
+        segments, _ = cls.get_dict_inertial_param(height, weight, gender)
+        density = segments["left_hand"]["mass"] / (cls.hand_volume * hand**3)
+        inertias, palm_volume = {}, cls.hand_volume * hand**3
+        for name, size in cls.get_dict_finger_sizes(height, gender).items():
+            depth, length, breadth = size
+            volume = np.pi / 4 * np.prod(size)
+            palm_volume -= volume / 2  # it lists both hands' fingers
+            moments = [
+                breadth**2 / 16 + length**2 / 12,
+                (depth**2 + breadth**2) / 16,
+                depth**2 / 16 + length**2 / 12,
+            ]
+            mass = density * volume
+            inertias[name] = pin.Inertia(
+                mass, np.array([0, -length / 2, 0]), mass * np.diag(moments)
+            )
+        digits = cls.hand_digits
+        length, breadth = -digits["middle"][0][1] * hand, 0.47 * hand
+        depth = palm_volume / (length * breadth)
+        centre = (digits["index"][0][2] + digits["pinky"][0][2]) / 2 * hand
+        mass = density * palm_volume
+        moments = [
+            (length**2 + breadth**2) / 12,
+            (depth**2 + breadth**2) / 12,
+            (depth**2 + length**2) / 12,
+        ]
+        for side, mirror in (("left", -1), ("right", 1)):
+            inertias[f"{side}_hand"] = pin.Inertia(
+                mass,
+                np.array([0, -length / 2, mirror * centre]),
+                mass * np.diag(moments),
+            )
+        return inertias
+
+    @classmethod
     def get_dict_finger_placements(cls, height: float, gender: str = "m") -> dict:
         """
         The placements of the fingers' joints, and of the fingertips, in their parent.
@@ -1346,6 +1433,13 @@ class HumanLoader(RobotLoader):
             Ixx, Ixy, Ixz, Iyy, Iyz, Izz = P["inertia"]
             I_mat = np.array([[Ixx, Ixy, Ixz], [Ixy, Iyy, Iyz], [Ixz, Iyz, Izz]])
             model.inertias[b_id] = pin.Inertia(P["mass"], P["com"], I_mat)
+
+        if self.hands:
+            for name, inertia in self.get_dict_hand_inertias(
+                height, weight, gender
+            ).items():
+                joint = model.frames[model.getFrameId(name)].parentJoint
+                model.inertias[joint] = inertia
 
         # apply joint placements
         for j, pos in joints.items():

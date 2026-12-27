@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 
 import unittest
+from itertools import pairwise
 
 import numpy as np
 import pinocchio as pin
@@ -46,6 +47,30 @@ class HumanWithHandsTestCase(unittest.TestCase):
                     if not name.endswith("_wrist_X"):
                         self.assertTrue(body.inertias[i].isApprox(full.inertias[j]))
 
+    def test_the_default_hands_are_those_of_the_default_person(self):
+        """The hands written in the URDF are the loader's for 1.80 m and 75 kg."""
+        urdf = load(None, None, "m", hands=True).model
+        scaled = load(1.80, 75.0, "m", hands=True).model
+        for i, name in enumerate(urdf.names):
+            if "_wrist_X" in name or name.split("_")[-2:-1] in (
+                ["cmc"],
+                ["mcp"],
+                ["pip"],
+                ["dip"],
+                ["ip"],
+            ):
+                with self.subTest(joint=name):
+                    np.testing.assert_allclose(
+                        urdf.jointPlacements[i].homogeneous,
+                        scaled.jointPlacements[i].homogeneous,
+                        atol=1e-6,
+                    )
+                    np.testing.assert_allclose(
+                        urdf.inertias[i].matrix(),
+                        scaled.inertias[i].matrix(),
+                        atol=1e-6,
+                    )
+
     def test_the_hand_is_as_long_as_the_body_model_says(self):
         """From the wrist to the middle fingertip, joint after joint, within 2 %:
         the fingers' proportions and the hand's length have different sources."""
@@ -61,7 +86,7 @@ class HumanWithHandsTestCase(unittest.TestCase):
                 points.append(data.oMf[model.getFrameId(f"{side}_middle_tip")])
                 length = sum(
                     np.linalg.norm(b.translation - a.translation)
-                    for a, b in zip(points, points[1:])
+                    for a, b in pairwise(points)
                 )
                 expected = (0.0989 if gender == "f" else 0.1014) * height
                 self.assertLess(abs(length / expected - 1), 0.02)
@@ -91,6 +116,46 @@ class HumanWithHandsTestCase(unittest.TestCase):
             np.testing.assert_allclose(
                 left.translation, right.translation * [1, 1, -1], atol=1e-9
             )
+
+    def test_the_fingers_weigh_part_of_the_hand(self):
+        """The same hand's mass, now where the hand is: its centre of mass, open, is
+        near the knuckles, and it moves with the fingers."""
+        for height, weight, gender in SUBJECTS:
+            height, weight = height or 1.80, weight or 75.0
+            body, full = (
+                load(height, weight, gender, hands=hands).model
+                for hands in (False, True)
+            )
+            self.assertAlmostEqual(
+                pin.computeTotalMass(body), pin.computeTotalMass(full), places=9
+            )
+            length = (0.0989 if gender == "f" else 0.1014) * height
+            data = full.createData()
+            q = pin.neutral(full)
+            for side in ("left", "right"):
+                wrist = full.getJointId(f"{side}_wrist_X")
+                hand = body.inertias[body.getJointId(f"{side}_wrist_X")]
+                pin.centerOfMass(full, data, q)
+                self.assertAlmostEqual(data.mass[wrist], hand.mass, places=9)
+                com = data.com[wrist]
+                self.assertTrue(0.3 < -com[1] / length < 0.46, com / length)
+
+    def test_every_inertia_is_physical_at_every_size(self):
+        """test_inertia_validation sees the default size only."""
+        for subject in SUBJECTS:
+            model = load(*subject, hands=True).model
+            for name in model.names:
+                if name.split("_")[1:2] and name.split("_")[1] in ("thumb", *FINGERS):
+                    inertia = model.inertias[model.getJointId(name)]
+                    if name.endswith("cmc_Z") or (
+                        name.endswith("mcp_Z") and "thumb" not in name
+                    ):
+                        self.assertEqual(inertia.mass, 0)  # its bone is the next's
+                        continue
+                    self.assertGreater(inertia.mass, 0)
+                    small, middle, large = np.linalg.eigvalsh(inertia.inertia)
+                    self.assertGreater(small, 0)
+                    self.assertGreaterEqual(small + middle, large)
 
     def test_flexion_closes_the_hand_and_abduction_spreads_it(self):
         model = load(1.80, 75.0, "m", hands=True).model

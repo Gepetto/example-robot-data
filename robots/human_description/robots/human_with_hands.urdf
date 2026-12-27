@@ -343,9 +343,9 @@
     </joint>
     <link name="left_hand">
         <inertial>
-            <mass value="0.45" />
-            <origin xyz="0.015 -0.153 0.014" rpy="0 -0 0" />
-            <inertia ixx="0.00558" ixy="0.00073" ixz="0.00034" iyy="0.00216" iyz="-0.0006" izz="0.0047" />
+            <mass value="0.323544" />
+            <origin xyz="0 -0.041797 0.006759" rpy="0 -0 0" />
+            <inertia ixx="0.000386822" ixy="0" ixz="0" iyy="0.0002392" iyz="0" izz="0.000229198" />
         </inertial>
         <visual>
             <origin xyz="-0.0 0.00 -0.00" rpy="0 -0 0" />
@@ -361,7 +361,7 @@
         <axis xyz="0 0 1" />
         <parent link="left_hand" />
         <child link="left_thumb_metacarpal_virtual" />
-        <limit effort="100" velocity="6.0" lower="-0.785398" upper="0.872665" />
+        <limit effort="5" velocity="25.0" lower="-0.785398" upper="0.872665" />
     </joint>
     <link name="left_thumb_metacarpal_virtual" />
     <joint name="left_thumb_cmc_X" type="revolute">
@@ -369,25 +369,43 @@
         <axis xyz="1 0 0" />
         <parent link="left_thumb_metacarpal_virtual" />
         <child link="left_thumb_metacarpal" />
-        <limit effort="100" velocity="6.0" lower="-1.012291" upper="0.383972" />
+        <limit effort="5" velocity="6.0" lower="-1.012291" upper="0.383972" />
     </joint>
-    <link name="left_thumb_metacarpal" />
+    <link name="left_thumb_metacarpal">
+        <inertial>
+            <mass value="0.0140421" />
+            <origin xyz="0 -0.021264 0" rpy="0 -0 0" />
+            <inertia ixx="2.46305e-06" ixy="0" ixz="0" iyy="6.38512e-07" iyz="0" izz="2.40811e-06" />
+        </inertial>
+    </link>
     <joint name="left_thumb_mcp_Z" type="revolute">
         <origin xyz="0 -0.042527 0" rpy="0 -0 0" />
         <axis xyz="0 0 1" />
         <parent link="left_thumb_metacarpal" />
         <child link="left_thumb_proximal" />
-        <limit effort="100" velocity="6.0" lower="-0.261799" upper="1.047198" />
+        <limit effort="2.9" velocity="25.0" lower="-0.261799" upper="1.047198" />
     </joint>
-    <link name="left_thumb_proximal" />
+    <link name="left_thumb_proximal">
+        <inertial>
+            <mass value="0.0107877" />
+            <origin xyz="0 -0.016336 0" rpy="0 -0 0" />
+            <inertia ixx="1.22593e-06" ixy="0" ixz="0" iyy="4.90531e-07" iyz="0" izz="1.18372e-06" />
+        </inertial>
+    </link>
     <joint name="left_thumb_ip_Z" type="revolute">
         <origin xyz="0 -0.032671 0" rpy="0 -0 0" />
         <axis xyz="0 0 1" />
         <parent link="left_thumb_proximal" />
         <child link="left_thumb_distal" />
-        <limit effort="100" velocity="6.0" lower="-0.436332" upper="1.570796" />
+        <limit effort="2.9" velocity="25.0" lower="-0.436332" upper="1.570796" />
     </joint>
-    <link name="left_thumb_distal" />
+    <link name="left_thumb_distal">
+        <inertial>
+            <mass value="0.00825649" />
+            <origin xyz="0 -0.012503 0" rpy="0 -0 0" />
+            <inertia ixx="6.34076e-07" ixy="0" ixz="0" iyy="3.75434e-07" iyz="0" izz="6.01771e-07" />
+        </inertial>
+    </link>
     <joint name="left_thumb_tip_joint" type="fixed">
         <origin xyz="0 -0.025005 0" rpy="0 -0 0" />
         <parent link="left_thumb_distal" />
@@ -399,7 +417,7 @@
         <axis xyz="0 0 1" />
         <parent link="left_hand" />
         <child link="left_index_proximal_virtual" />
-        <limit effort="100" velocity="6.0" lower="-0.698132" upper="1.658063" />
+        <limit effort="5" velocity="25.0" lower="-0.698132" upper="1.658063" />
     </joint>
     <link name="left_index_proximal_virtual" />
     <joint name="left_index_mcp_X" type="revolute">
@@ -407,25 +425,43 @@
         <axis xyz="-1 0 0" />
         <parent link="left_index_proximal_virtual" />
         <child link="left_index_proximal" />
-        <limit effort="100" velocity="6.0" lower="-0.436332" upper="0.436332" />
+        <limit effort="5" velocity="6.0" lower="-0.436332" upper="0.436332" />
     </joint>
-    <link name="left_index_proximal" />
+    <link name="left_index_proximal">
+        <inertial>
+            <mass value="0.0139215" />
+            <origin xyz="0 -0.021081 0" rpy="0 -0 0" />
+            <inertia ixx="2.40605e-06" ixy="0" ixz="0" iyy="6.33031e-07" iyz="0" izz="2.35157e-06" />
+        </inertial>
+    </link>
     <joint name="left_index_pip_Z" type="revolute">
         <origin xyz="0 -0.042162 0" rpy="0 -0 0" />
         <axis xyz="0 0 1" />
         <parent link="left_index_proximal" />
         <child link="left_index_middle" />
-        <limit effort="100" velocity="6.0" lower="-0.087266" upper="2.007129" />
+        <limit effort="2.9" velocity="25.0" lower="-0.087266" upper="2.007129" />
     </joint>
-    <link name="left_index_middle" />
+    <link name="left_index_middle">
+        <inertial>
+            <mass value="0.00646771" />
+            <origin xyz="0 -0.011681 0" rpy="0 -0 0" />
+            <inertia ixx="4.34833e-07" ixy="0" ixz="0" iyy="2.47922e-07" iyz="0" izz="4.01446e-07" />
+        </inertial>
+    </link>
     <joint name="left_index_dip_Z" type="revolute">
         <origin xyz="0 -0.023363 0" rpy="0 -0 0" />
         <axis xyz="0 0 1" />
         <parent link="left_index_middle" />
         <child link="left_index_distal" />
-        <limit effort="100" velocity="6.0" lower="-0.436332" upper="1.570796" />
+        <limit effort="2.9" velocity="25.0" lower="-0.436332" upper="1.570796" />
     </joint>
-    <link name="left_index_distal" />
+    <link name="left_index_distal">
+        <inertial>
+            <mass value="0.00453246" />
+            <origin xyz="0 -0.009947 0" rpy="0 -0 0" />
+            <inertia ixx="2.35563e-07" ixy="0" ixz="0" iyy="1.4437e-07" iyz="0" izz="2.07797e-07" />
+        </inertial>
+    </link>
     <joint name="left_index_tip_joint" type="fixed">
         <origin xyz="0 -0.019895 0" rpy="0 -0 0" />
         <parent link="left_index_distal" />
@@ -437,7 +473,7 @@
         <axis xyz="0 0 1" />
         <parent link="left_hand" />
         <child link="left_middle_proximal_virtual" />
-        <limit effort="100" velocity="6.0" lower="-0.698132" upper="1.658063" />
+        <limit effort="5" velocity="25.0" lower="-0.698132" upper="1.658063" />
     </joint>
     <link name="left_middle_proximal_virtual" />
     <joint name="left_middle_mcp_X" type="revolute">
@@ -445,25 +481,43 @@
         <axis xyz="-1 0 0" />
         <parent link="left_middle_proximal_virtual" />
         <child link="left_middle_proximal" />
-        <limit effort="100" velocity="6.0" lower="-0.436332" upper="0.436332" />
+        <limit effort="5" velocity="6.0" lower="-0.436332" upper="0.436332" />
     </joint>
-    <link name="left_middle_proximal" />
+    <link name="left_middle_proximal">
+        <inertial>
+            <mass value="0.0161753" />
+            <origin xyz="0 -0.023545 0" rpy="0 -0 0" />
+            <inertia ixx="3.39647e-06" ixy="0" ixz="0" iyy="7.64012e-07" iyz="0" izz="3.34563e-06" />
+        </inertial>
+    </link>
     <joint name="left_middle_pip_Z" type="revolute">
         <origin xyz="0 -0.04709 0" rpy="0 -0 0" />
         <axis xyz="0 0 1" />
         <parent link="left_middle_proximal" />
         <child link="left_middle_middle" />
-        <limit effort="100" velocity="6.0" lower="-0.087266" upper="2.007129" />
+        <limit effort="2.9" velocity="25.0" lower="-0.087266" upper="2.007129" />
     </joint>
-    <link name="left_middle_middle" />
+    <link name="left_middle_middle">
+        <inertial>
+            <mass value="0.00790065" />
+            <origin xyz="0 -0.01378 0" rpy="0 -0 0" />
+            <inertia ixx="6.73752e-07" ixy="0" ixz="0" iyy="3.12665e-07" iyz="0" izz="6.39112e-07" />
+        </inertial>
+    </link>
     <joint name="left_middle_dip_Z" type="revolute">
         <origin xyz="0 -0.027561 0" rpy="0 -0 0" />
         <axis xyz="0 0 1" />
         <parent link="left_middle_middle" />
         <child link="left_middle_distal" />
-        <limit effort="100" velocity="6.0" lower="-0.436332" upper="1.570796" />
+        <limit effort="2.9" velocity="25.0" lower="-0.436332" upper="1.570796" />
     </joint>
-    <link name="left_middle_distal" />
+    <link name="left_middle_distal">
+        <inertial>
+            <mass value="0.00496824" />
+            <origin xyz="0 -0.010586 0" rpy="0 -0 0" />
+            <inertia ixx="2.79935e-07" ixy="0" ixz="0" iyy="1.62142e-07" iyz="0" izz="2.53391e-07" />
+        </inertial>
+    </link>
     <joint name="left_middle_tip_joint" type="fixed">
         <origin xyz="0 -0.021172 0" rpy="0 -0 0" />
         <parent link="left_middle_distal" />
@@ -475,7 +529,7 @@
         <axis xyz="0 0 1" />
         <parent link="left_hand" />
         <child link="left_ring_proximal_virtual" />
-        <limit effort="100" velocity="6.0" lower="-0.698132" upper="1.658063" />
+        <limit effort="5" velocity="25.0" lower="-0.698132" upper="1.658063" />
     </joint>
     <link name="left_ring_proximal_virtual" />
     <joint name="left_ring_mcp_X" type="revolute">
@@ -483,25 +537,43 @@
         <axis xyz="-1 0 0" />
         <parent link="left_ring_proximal_virtual" />
         <child link="left_ring_proximal" />
-        <limit effort="100" velocity="6.0" lower="-0.436332" upper="0.436332" />
+        <limit effort="5" velocity="6.0" lower="-0.436332" upper="0.436332" />
     </joint>
-    <link name="left_ring_proximal" />
+    <link name="left_ring_proximal">
+        <inertial>
+            <mass value="0.0132432" />
+            <origin xyz="0 -0.021994 0" rpy="0 -0 0" />
+            <inertia ixx="2.42427e-06" ixy="0" ixz="0" iyy="5.47859e-07" iyz="0" izz="2.39425e-06" />
+        </inertial>
+    </link>
     <joint name="left_ring_pip_Z" type="revolute">
         <origin xyz="0 -0.043987 0" rpy="0 -0 0" />
         <axis xyz="0 0 1" />
         <parent link="left_ring_proximal" />
         <child link="left_ring_middle" />
-        <limit effort="100" velocity="6.0" lower="-0.087266" upper="2.007129" />
+        <limit effort="2.9" velocity="25.0" lower="-0.087266" upper="2.007129" />
     </joint>
-    <link name="left_ring_middle" />
+    <link name="left_ring_middle">
+        <inertial>
+            <mass value="0.00664729" />
+            <origin xyz="0 -0.013233 0" rpy="0 -0 0" />
+            <inertia ixx="5.14456e-07" ixy="0" ixz="0" iyy="2.30197e-07" iyz="0" izz="4.9172e-07" />
+        </inertial>
+    </link>
     <joint name="left_ring_dip_Z" type="revolute">
         <origin xyz="0 -0.026465 0" rpy="0 -0 0" />
         <axis xyz="0 0 1" />
         <parent link="left_ring_middle" />
         <child link="left_ring_distal" />
-        <limit effort="100" velocity="6.0" lower="-0.436332" upper="1.570796" />
+        <limit effort="2.9" velocity="25.0" lower="-0.436332" upper="1.570796" />
     </joint>
-    <link name="left_ring_distal" />
+    <link name="left_ring_distal">
+        <inertial>
+            <mass value="0.00442634" />
+            <origin xyz="0 -0.010769 0" rpy="0 -0 0" />
+            <inertia ixx="2.43796e-07" ixy="0" ixz="0" iyy="1.26269e-07" iyz="0" izz="2.24671e-07" />
+        </inertial>
+    </link>
     <joint name="left_ring_tip_joint" type="fixed">
         <origin xyz="0 -0.021537 0" rpy="0 -0 0" />
         <parent link="left_ring_distal" />
@@ -513,7 +585,7 @@
         <axis xyz="0 0 1" />
         <parent link="left_hand" />
         <child link="left_pinky_proximal_virtual" />
-        <limit effort="100" velocity="6.0" lower="-0.698132" upper="1.658063" />
+        <limit effort="5" velocity="25.0" lower="-0.698132" upper="1.658063" />
     </joint>
     <link name="left_pinky_proximal_virtual" />
     <joint name="left_pinky_mcp_X" type="revolute">
@@ -521,25 +593,43 @@
         <axis xyz="-1 0 0" />
         <parent link="left_pinky_proximal_virtual" />
         <child link="left_pinky_proximal" />
-        <limit effort="100" velocity="6.0" lower="-0.436332" upper="0.436332" />
+        <limit effort="5" velocity="6.0" lower="-0.436332" upper="0.436332" />
     </joint>
-    <link name="left_pinky_proximal" />
+    <link name="left_pinky_proximal">
+        <inertial>
+            <mass value="0.00815997" />
+            <origin xyz="0 -0.017522 0" rpy="0 -0 0" />
+            <inertia ixx="9.70564e-07" ixy="0" ixz="0" iyy="2.60885e-07" iyz="0" izz="9.60491e-07" />
+        </inertial>
+    </link>
     <joint name="left_pinky_pip_Z" type="revolute">
         <origin xyz="0 -0.035044 0" rpy="0 -0 0" />
         <axis xyz="0 0 1" />
         <parent link="left_pinky_proximal" />
         <child link="left_pinky_middle" />
-        <limit effort="100" velocity="6.0" lower="-0.087266" upper="2.007129" />
+        <limit effort="2.9" velocity="25.0" lower="-0.087266" upper="2.007129" />
     </joint>
-    <link name="left_pinky_middle" />
+    <link name="left_pinky_middle">
+        <inertial>
+            <mass value="0.00366133" />
+            <origin xyz="0 -0.009126 0" rpy="0 -0 0" />
+            <inertia ixx="1.57028e-07" ixy="0" ixz="0" iyy="1.0122e-07" iyz="0" izz="1.47479e-07" />
+        </inertial>
+    </link>
     <joint name="left_pinky_dip_Z" type="revolute">
         <origin xyz="0 -0.018252 0" rpy="0 -0 0" />
         <axis xyz="0 0 1" />
         <parent link="left_pinky_middle" />
         <child link="left_pinky_distal" />
-        <limit effort="100" velocity="6.0" lower="-0.436332" upper="1.570796" />
+        <limit effort="2.9" velocity="25.0" lower="-0.436332" upper="1.570796" />
     </joint>
-    <link name="left_pinky_distal" />
+    <link name="left_pinky_distal">
+        <inertial>
+            <mass value="0.00326587" />
+            <origin xyz="0 -0.009582 0" rpy="0 -0 0" />
+            <inertia ixx="1.44765e-07" ixy="0" ixz="0" iyy="7.73387e-08" iyz="0" izz="1.3249e-07" />
+        </inertial>
+    </link>
     <joint name="left_pinky_tip_joint" type="fixed">
         <origin xyz="0 -0.019165 0" rpy="0 -0 0" />
         <parent link="left_pinky_distal" />
@@ -657,9 +747,9 @@
     </joint>
     <link name="right_hand">
         <inertial>
-            <mass value="0.45" />
-            <origin xyz="0.015 -0.153 0.014" rpy="0 -0 0" />
-            <inertia ixx="0.00558" ixy="0.00073" ixz="0.00034" iyy="0.00216" iyz="-0.0006" izz="0.0047" />
+            <mass value="0.323544" />
+            <origin xyz="0 -0.041797 -0.006759" rpy="0 -0 0" />
+            <inertia ixx="0.000386822" ixy="0" ixz="0" iyy="0.0002392" iyz="0" izz="0.000229198" />
         </inertial>
         <visual>
             <origin xyz="-0.0 0.00 -0.00" rpy="0 -0 0" />
@@ -675,7 +765,7 @@
         <axis xyz="0 0 1" />
         <parent link="right_hand" />
         <child link="right_thumb_metacarpal_virtual" />
-        <limit effort="100" velocity="6.0" lower="-0.785398" upper="0.872665" />
+        <limit effort="5" velocity="25.0" lower="-0.785398" upper="0.872665" />
     </joint>
     <link name="right_thumb_metacarpal_virtual" />
     <joint name="right_thumb_cmc_X" type="revolute">
@@ -683,25 +773,43 @@
         <axis xyz="-1 0 0" />
         <parent link="right_thumb_metacarpal_virtual" />
         <child link="right_thumb_metacarpal" />
-        <limit effort="100" velocity="6.0" lower="-1.012291" upper="0.383972" />
+        <limit effort="5" velocity="6.0" lower="-1.012291" upper="0.383972" />
     </joint>
-    <link name="right_thumb_metacarpal" />
+    <link name="right_thumb_metacarpal">
+        <inertial>
+            <mass value="0.0140421" />
+            <origin xyz="0 -0.021264 0" rpy="0 -0 0" />
+            <inertia ixx="2.46305e-06" ixy="0" ixz="0" iyy="6.38512e-07" iyz="0" izz="2.40811e-06" />
+        </inertial>
+    </link>
     <joint name="right_thumb_mcp_Z" type="revolute">
         <origin xyz="0 -0.042527 0" rpy="0 -0 0" />
         <axis xyz="0 0 1" />
         <parent link="right_thumb_metacarpal" />
         <child link="right_thumb_proximal" />
-        <limit effort="100" velocity="6.0" lower="-0.261799" upper="1.047198" />
+        <limit effort="2.9" velocity="25.0" lower="-0.261799" upper="1.047198" />
     </joint>
-    <link name="right_thumb_proximal" />
+    <link name="right_thumb_proximal">
+        <inertial>
+            <mass value="0.0107877" />
+            <origin xyz="0 -0.016336 0" rpy="0 -0 0" />
+            <inertia ixx="1.22593e-06" ixy="0" ixz="0" iyy="4.90531e-07" iyz="0" izz="1.18372e-06" />
+        </inertial>
+    </link>
     <joint name="right_thumb_ip_Z" type="revolute">
         <origin xyz="0 -0.032671 0" rpy="0 -0 0" />
         <axis xyz="0 0 1" />
         <parent link="right_thumb_proximal" />
         <child link="right_thumb_distal" />
-        <limit effort="100" velocity="6.0" lower="-0.436332" upper="1.570796" />
+        <limit effort="2.9" velocity="25.0" lower="-0.436332" upper="1.570796" />
     </joint>
-    <link name="right_thumb_distal" />
+    <link name="right_thumb_distal">
+        <inertial>
+            <mass value="0.00825649" />
+            <origin xyz="0 -0.012503 0" rpy="0 -0 0" />
+            <inertia ixx="6.34076e-07" ixy="0" ixz="0" iyy="3.75434e-07" iyz="0" izz="6.01771e-07" />
+        </inertial>
+    </link>
     <joint name="right_thumb_tip_joint" type="fixed">
         <origin xyz="0 -0.025005 0" rpy="0 -0 0" />
         <parent link="right_thumb_distal" />
@@ -713,7 +821,7 @@
         <axis xyz="0 0 1" />
         <parent link="right_hand" />
         <child link="right_index_proximal_virtual" />
-        <limit effort="100" velocity="6.0" lower="-0.698132" upper="1.658063" />
+        <limit effort="5" velocity="25.0" lower="-0.698132" upper="1.658063" />
     </joint>
     <link name="right_index_proximal_virtual" />
     <joint name="right_index_mcp_X" type="revolute">
@@ -721,25 +829,43 @@
         <axis xyz="1 0 0" />
         <parent link="right_index_proximal_virtual" />
         <child link="right_index_proximal" />
-        <limit effort="100" velocity="6.0" lower="-0.436332" upper="0.436332" />
+        <limit effort="5" velocity="6.0" lower="-0.436332" upper="0.436332" />
     </joint>
-    <link name="right_index_proximal" />
+    <link name="right_index_proximal">
+        <inertial>
+            <mass value="0.0139215" />
+            <origin xyz="0 -0.021081 0" rpy="0 -0 0" />
+            <inertia ixx="2.40605e-06" ixy="0" ixz="0" iyy="6.33031e-07" iyz="0" izz="2.35157e-06" />
+        </inertial>
+    </link>
     <joint name="right_index_pip_Z" type="revolute">
         <origin xyz="0 -0.042162 0" rpy="0 -0 0" />
         <axis xyz="0 0 1" />
         <parent link="right_index_proximal" />
         <child link="right_index_middle" />
-        <limit effort="100" velocity="6.0" lower="-0.087266" upper="2.007129" />
+        <limit effort="2.9" velocity="25.0" lower="-0.087266" upper="2.007129" />
     </joint>
-    <link name="right_index_middle" />
+    <link name="right_index_middle">
+        <inertial>
+            <mass value="0.00646771" />
+            <origin xyz="0 -0.011681 0" rpy="0 -0 0" />
+            <inertia ixx="4.34833e-07" ixy="0" ixz="0" iyy="2.47922e-07" iyz="0" izz="4.01446e-07" />
+        </inertial>
+    </link>
     <joint name="right_index_dip_Z" type="revolute">
         <origin xyz="0 -0.023363 0" rpy="0 -0 0" />
         <axis xyz="0 0 1" />
         <parent link="right_index_middle" />
         <child link="right_index_distal" />
-        <limit effort="100" velocity="6.0" lower="-0.436332" upper="1.570796" />
+        <limit effort="2.9" velocity="25.0" lower="-0.436332" upper="1.570796" />
     </joint>
-    <link name="right_index_distal" />
+    <link name="right_index_distal">
+        <inertial>
+            <mass value="0.00453246" />
+            <origin xyz="0 -0.009947 0" rpy="0 -0 0" />
+            <inertia ixx="2.35563e-07" ixy="0" ixz="0" iyy="1.4437e-07" iyz="0" izz="2.07797e-07" />
+        </inertial>
+    </link>
     <joint name="right_index_tip_joint" type="fixed">
         <origin xyz="0 -0.019895 0" rpy="0 -0 0" />
         <parent link="right_index_distal" />
@@ -751,7 +877,7 @@
         <axis xyz="0 0 1" />
         <parent link="right_hand" />
         <child link="right_middle_proximal_virtual" />
-        <limit effort="100" velocity="6.0" lower="-0.698132" upper="1.658063" />
+        <limit effort="5" velocity="25.0" lower="-0.698132" upper="1.658063" />
     </joint>
     <link name="right_middle_proximal_virtual" />
     <joint name="right_middle_mcp_X" type="revolute">
@@ -759,25 +885,43 @@
         <axis xyz="1 0 0" />
         <parent link="right_middle_proximal_virtual" />
         <child link="right_middle_proximal" />
-        <limit effort="100" velocity="6.0" lower="-0.436332" upper="0.436332" />
+        <limit effort="5" velocity="6.0" lower="-0.436332" upper="0.436332" />
     </joint>
-    <link name="right_middle_proximal" />
+    <link name="right_middle_proximal">
+        <inertial>
+            <mass value="0.0161753" />
+            <origin xyz="0 -0.023545 0" rpy="0 -0 0" />
+            <inertia ixx="3.39647e-06" ixy="0" ixz="0" iyy="7.64012e-07" iyz="0" izz="3.34563e-06" />
+        </inertial>
+    </link>
     <joint name="right_middle_pip_Z" type="revolute">
         <origin xyz="0 -0.04709 0" rpy="0 -0 0" />
         <axis xyz="0 0 1" />
         <parent link="right_middle_proximal" />
         <child link="right_middle_middle" />
-        <limit effort="100" velocity="6.0" lower="-0.087266" upper="2.007129" />
+        <limit effort="2.9" velocity="25.0" lower="-0.087266" upper="2.007129" />
     </joint>
-    <link name="right_middle_middle" />
+    <link name="right_middle_middle">
+        <inertial>
+            <mass value="0.00790065" />
+            <origin xyz="0 -0.01378 0" rpy="0 -0 0" />
+            <inertia ixx="6.73752e-07" ixy="0" ixz="0" iyy="3.12665e-07" iyz="0" izz="6.39112e-07" />
+        </inertial>
+    </link>
     <joint name="right_middle_dip_Z" type="revolute">
         <origin xyz="0 -0.027561 0" rpy="0 -0 0" />
         <axis xyz="0 0 1" />
         <parent link="right_middle_middle" />
         <child link="right_middle_distal" />
-        <limit effort="100" velocity="6.0" lower="-0.436332" upper="1.570796" />
+        <limit effort="2.9" velocity="25.0" lower="-0.436332" upper="1.570796" />
     </joint>
-    <link name="right_middle_distal" />
+    <link name="right_middle_distal">
+        <inertial>
+            <mass value="0.00496824" />
+            <origin xyz="0 -0.010586 0" rpy="0 -0 0" />
+            <inertia ixx="2.79935e-07" ixy="0" ixz="0" iyy="1.62142e-07" iyz="0" izz="2.53391e-07" />
+        </inertial>
+    </link>
     <joint name="right_middle_tip_joint" type="fixed">
         <origin xyz="0 -0.021172 0" rpy="0 -0 0" />
         <parent link="right_middle_distal" />
@@ -789,7 +933,7 @@
         <axis xyz="0 0 1" />
         <parent link="right_hand" />
         <child link="right_ring_proximal_virtual" />
-        <limit effort="100" velocity="6.0" lower="-0.698132" upper="1.658063" />
+        <limit effort="5" velocity="25.0" lower="-0.698132" upper="1.658063" />
     </joint>
     <link name="right_ring_proximal_virtual" />
     <joint name="right_ring_mcp_X" type="revolute">
@@ -797,25 +941,43 @@
         <axis xyz="1 0 0" />
         <parent link="right_ring_proximal_virtual" />
         <child link="right_ring_proximal" />
-        <limit effort="100" velocity="6.0" lower="-0.436332" upper="0.436332" />
+        <limit effort="5" velocity="6.0" lower="-0.436332" upper="0.436332" />
     </joint>
-    <link name="right_ring_proximal" />
+    <link name="right_ring_proximal">
+        <inertial>
+            <mass value="0.0132432" />
+            <origin xyz="0 -0.021994 0" rpy="0 -0 0" />
+            <inertia ixx="2.42427e-06" ixy="0" ixz="0" iyy="5.47859e-07" iyz="0" izz="2.39425e-06" />
+        </inertial>
+    </link>
     <joint name="right_ring_pip_Z" type="revolute">
         <origin xyz="0 -0.043987 0" rpy="0 -0 0" />
         <axis xyz="0 0 1" />
         <parent link="right_ring_proximal" />
         <child link="right_ring_middle" />
-        <limit effort="100" velocity="6.0" lower="-0.087266" upper="2.007129" />
+        <limit effort="2.9" velocity="25.0" lower="-0.087266" upper="2.007129" />
     </joint>
-    <link name="right_ring_middle" />
+    <link name="right_ring_middle">
+        <inertial>
+            <mass value="0.00664729" />
+            <origin xyz="0 -0.013233 0" rpy="0 -0 0" />
+            <inertia ixx="5.14456e-07" ixy="0" ixz="0" iyy="2.30197e-07" iyz="0" izz="4.9172e-07" />
+        </inertial>
+    </link>
     <joint name="right_ring_dip_Z" type="revolute">
         <origin xyz="0 -0.026465 0" rpy="0 -0 0" />
         <axis xyz="0 0 1" />
         <parent link="right_ring_middle" />
         <child link="right_ring_distal" />
-        <limit effort="100" velocity="6.0" lower="-0.436332" upper="1.570796" />
+        <limit effort="2.9" velocity="25.0" lower="-0.436332" upper="1.570796" />
     </joint>
-    <link name="right_ring_distal" />
+    <link name="right_ring_distal">
+        <inertial>
+            <mass value="0.00442634" />
+            <origin xyz="0 -0.010769 0" rpy="0 -0 0" />
+            <inertia ixx="2.43796e-07" ixy="0" ixz="0" iyy="1.26269e-07" iyz="0" izz="2.24671e-07" />
+        </inertial>
+    </link>
     <joint name="right_ring_tip_joint" type="fixed">
         <origin xyz="0 -0.021537 0" rpy="0 -0 0" />
         <parent link="right_ring_distal" />
@@ -827,7 +989,7 @@
         <axis xyz="0 0 1" />
         <parent link="right_hand" />
         <child link="right_pinky_proximal_virtual" />
-        <limit effort="100" velocity="6.0" lower="-0.698132" upper="1.658063" />
+        <limit effort="5" velocity="25.0" lower="-0.698132" upper="1.658063" />
     </joint>
     <link name="right_pinky_proximal_virtual" />
     <joint name="right_pinky_mcp_X" type="revolute">
@@ -835,25 +997,43 @@
         <axis xyz="1 0 0" />
         <parent link="right_pinky_proximal_virtual" />
         <child link="right_pinky_proximal" />
-        <limit effort="100" velocity="6.0" lower="-0.436332" upper="0.436332" />
+        <limit effort="5" velocity="6.0" lower="-0.436332" upper="0.436332" />
     </joint>
-    <link name="right_pinky_proximal" />
+    <link name="right_pinky_proximal">
+        <inertial>
+            <mass value="0.00815997" />
+            <origin xyz="0 -0.017522 0" rpy="0 -0 0" />
+            <inertia ixx="9.70564e-07" ixy="0" ixz="0" iyy="2.60885e-07" iyz="0" izz="9.60491e-07" />
+        </inertial>
+    </link>
     <joint name="right_pinky_pip_Z" type="revolute">
         <origin xyz="0 -0.035044 0" rpy="0 -0 0" />
         <axis xyz="0 0 1" />
         <parent link="right_pinky_proximal" />
         <child link="right_pinky_middle" />
-        <limit effort="100" velocity="6.0" lower="-0.087266" upper="2.007129" />
+        <limit effort="2.9" velocity="25.0" lower="-0.087266" upper="2.007129" />
     </joint>
-    <link name="right_pinky_middle" />
+    <link name="right_pinky_middle">
+        <inertial>
+            <mass value="0.00366133" />
+            <origin xyz="0 -0.009126 0" rpy="0 -0 0" />
+            <inertia ixx="1.57028e-07" ixy="0" ixz="0" iyy="1.0122e-07" iyz="0" izz="1.47479e-07" />
+        </inertial>
+    </link>
     <joint name="right_pinky_dip_Z" type="revolute">
         <origin xyz="0 -0.018252 0" rpy="0 -0 0" />
         <axis xyz="0 0 1" />
         <parent link="right_pinky_middle" />
         <child link="right_pinky_distal" />
-        <limit effort="100" velocity="6.0" lower="-0.436332" upper="1.570796" />
+        <limit effort="2.9" velocity="25.0" lower="-0.436332" upper="1.570796" />
     </joint>
-    <link name="right_pinky_distal" />
+    <link name="right_pinky_distal">
+        <inertial>
+            <mass value="0.00326587" />
+            <origin xyz="0 -0.009582 0" rpy="0 -0 0" />
+            <inertia ixx="1.44765e-07" ixy="0" ixz="0" iyy="7.73387e-08" iyz="0" izz="1.3249e-07" />
+        </inertial>
+    </link>
     <joint name="right_pinky_tip_joint" type="fixed">
         <origin xyz="0 -0.019165 0" rpy="0 -0 0" />
         <parent link="right_pinky_distal" />
