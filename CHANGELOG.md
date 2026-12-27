@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Fixed
 
 - human: the shoulders of a scaled model, 7 cm too low since the thoracolumbar joint was lowered ([#387](https://github.com/Gepetto/example-robot-data/pull/387))
+- human: the abdomen's centre of mass of a scaled woman, which was under L5/S1, in the pelvis
 
 ## [6.0.0] - 2026-10-30
 

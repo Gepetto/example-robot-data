@@ -326,7 +326,7 @@ class HumanLoader(RobotLoader):
                 )
                 dict_sgmt["com"] = np.round(
                     (
-                        np.array([-0.016, -0.4512, -0.006])
+                        np.array([-0.016, 0.4512, -0.006])
                         if gender == "f"
                         else np.array([-0.036, 0.4502, -0.002])
                     )

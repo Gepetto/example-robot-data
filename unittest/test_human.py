@@ -32,6 +32,18 @@ class HumanTestCase(unittest.TestCase):
             below = (neck - clavicle - shoulder) / (height or 1.80)
             self.assertTrue(0.078 < below < 0.102, below)
 
+    def test_each_part_of_the_trunk_has_its_centre_of_mass_inside_it(self):
+        for height, weight, gender in SUBJECTS[1:]:
+            model = load(height, weight, gender, hands=False).model
+            for joint, end in (
+                ("middle_lumbar_X", "middle_thoracic_Z"),
+                ("middle_thoracic_Y", "middle_cervical_Z"),
+            ):
+                with self.subTest(gender=gender, height=height, joint=joint):
+                    com = model.inertias[model.getJointId(joint)].lever[1]
+                    top = model.jointPlacements[model.getJointId(end)].translation[1]
+                    self.assertTrue(0 < com < top, (com, top))
+
 
 class HumanWithHandsTestCase(unittest.TestCase):
     def test_no_hands_unless_asked(self):
