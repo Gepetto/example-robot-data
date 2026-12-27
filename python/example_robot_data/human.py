@@ -55,6 +55,18 @@ class HumanLoader(RobotLoader):
     # 1160 kg/m3 of Dempster 1955. It shares the hand's mass with the fingers.
     hand_volume = 0.0638
 
+    # The toes, all five in one, as foot_mesh.STL has them, in foot lengths: their joint
+    # from the ankle (X forward, Y up), at 0.70 of the foot from the heel and halfway
+    # through it there; then, from that joint, their centre of mass, and their inertia
+    # about it per unit of mass. Their part of the foot's mass is their part of its
+    # volume.
+    toes_joint: typing.ClassVar = np.array([0.4645, -0.1731, 0.0])
+    toes_mass = 0.183
+    toes_com: typing.ClassVar = np.array([0.0982, -0.0302, 0.0])
+    toes_inertia: typing.ClassVar = np.array(
+        [[0.01157, 0.00091, 0.0], [0.00091, 0.01325, 0.0], [0.0, 0.0, 0.00707]]
+    )
+
     def __init__(
         self,
         height: float | None = None,
@@ -62,6 +74,7 @@ class HumanLoader(RobotLoader):
         gender: str = "m",
         verbose: bool = False,
         hands: bool = False,
+        toes: bool = False,
     ):
         """
         Initialize the robot loader with optional scaling and configuration parameters. The scaling of the model is based on Dumas 2007, except for the
@@ -72,15 +85,17 @@ class HumanLoader(RobotLoader):
             gender (str, optional): The gender specification for scaling, default is 'm'.
             verbose (bool, optional): If True, enables verbose output. Default is False.
             hands (bool, optional): If True, the fingers move: 20 more joints a hand, right after its wrist in the configuration. Default is False.
+            toes (bool, optional): If True, the toes move: 1 more joint a foot, right after its ankle in the configuration. Default is False.
         Behavior:
             - Calls the base loader's initializer.
             - If height or weight is provided, scales the robot model accordingly.
             - The free-flyer is present, it enforces its orientation and reapplies joint limits.
         """
 
-        self.hands = hands
-        if hands:
-            self.urdf_filename = "human_with_hands.urdf"
+        self.hands, self.toes = hands, toes
+        if hands or toes:
+            parts = ["hands"] * hands + ["toes"] * toes
+            self.urdf_filename = f"human_with_{'_and_'.join(parts)}.urdf"
 
         # call base loader
         super().__init__(verbose=verbose)
@@ -1421,6 +1436,33 @@ class HumanLoader(RobotLoader):
                     placements[name] = np.array([0, -length * bone, 0])
         return placements
 
+    @classmethod
+    def get_dict_foot_inertias(
+        cls, height: float, weight: float, gender: str = "m"
+    ) -> dict:
+        """
+        The inertias of the toes and of the rest of the foot, with toes: together, at
+        zero, that of the foot without them.
+        """
+        segments, lengths = cls.get_dict_inertial_param(height, weight, gender)
+        inertias = {}
+        for side in ("left", "right"):
+            foot, length = segments[f"{side}_foot"], lengths[f"{side}_foot_0"]
+            xx, xy, xz, yy, yz, zz = foot["inertia"]
+            whole = pin.Inertia(
+                foot["mass"],
+                foot["com"],
+                np.array([[xx, xy, xz], [xy, yy, yz], [xz, yz, zz]]),
+            )
+            mass = cls.toes_mass * foot["mass"]
+            toes = pin.Inertia(
+                mass, cls.toes_com * length, mass * length**2 * cls.toes_inertia
+            )
+            joint = pin.SE3(np.eye(3), cls.toes_joint * length)
+            inertias[f"{side}_toes"] = toes
+            inertias[f"{side}_foot"] = whole - joint.act(toes)
+        return inertias
+
     def _scale_pin_model(
         self,
         model: pin.Model,
@@ -1446,12 +1488,14 @@ class HumanLoader(RobotLoader):
             I_mat = np.array([[Ixx, Ixy, Ixz], [Ixy, Iyy, Iyz], [Ixz, Iyz, Izz]])
             model.inertias[b_id] = pin.Inertia(P["mass"], P["com"], I_mat)
 
+        parts = {}
         if self.hands:
-            for name, inertia in self.get_dict_hand_inertias(
-                height, weight, gender
-            ).items():
-                joint = model.frames[model.getFrameId(name)].parentJoint
-                model.inertias[joint] = inertia
+            parts.update(self.get_dict_hand_inertias(height, weight, gender))
+        if self.toes:
+            parts.update(self.get_dict_foot_inertias(height, weight, gender))
+        for name, inertia in parts.items():
+            joint = model.frames[model.getFrameId(name)].parentJoint
+            model.inertias[joint] = inertia
 
         # apply joint placements
         for j, pos in joints.items():
@@ -1470,9 +1514,19 @@ class HumanLoader(RobotLoader):
                 else:
                     model.jointPlacements[model.getJointId(name)].translation = pos
 
+        if self.toes:
+            foot = sgt_lengths["left_foot_0"]
+            for side in ("left", "right"):
+                joint = model.getJointId(f"{side}_mtp_Z")
+                model.jointPlacements[joint].translation = self.toes_joint * foot
+
         # scale visuals
         if self.hands:
             scales.update(self.get_dict_hand_meshes_scale(height, gender))
+        if self.toes:  # the foot's mesh, 40.5 long, in two
+            for side in ("left", "right"):
+                for part in ("foot", "toes"):
+                    scales[f"{side}_{part}_0"] = np.full(3, foot / 40.5)
         assert len(visual_model.geometryObjects.tolist()) == len(scales)
         for geom_obj in visual_model.geometryObjects:
             urdf_scale = np.asarray(geom_obj.meshScale, dtype=float).copy()
@@ -1501,3 +1555,29 @@ class HumanWithHandsLoader(HumanLoader):
         verbose: bool = False,
     ):
         super().__init__(height, weight, gender, verbose, hands=True)
+
+
+class HumanWithToesLoader(HumanLoader):
+    """HumanLoader with toes=True, for load("human_with_toes")."""
+
+    def __init__(
+        self,
+        height: float | None = None,
+        weight: float | None = None,
+        gender: str = "m",
+        verbose: bool = False,
+    ):
+        super().__init__(height, weight, gender, verbose, toes=True)
+
+
+class HumanWithHandsAndToesLoader(HumanLoader):
+    """HumanLoader with both, for load("human_with_hands_and_toes")."""
+
+    def __init__(
+        self,
+        height: float | None = None,
+        weight: float | None = None,
+        gender: str = "m",
+        verbose: bool = False,
+    ):
+        super().__init__(height, weight, gender, verbose, hands=True, toes=True)

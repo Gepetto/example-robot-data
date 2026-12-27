@@ -12,8 +12,8 @@ SUBJECTS = [(None, None, "m"), (1.55, 52.0, "f"), (1.80, 75.0, "m"), (1.95, 98.0
 FINGERS = ("index", "middle", "ring", "pinky")
 
 
-def load(height, weight, gender, hands):
-    return HumanLoader(height, weight, gender, hands=hands).robot
+def load(height, weight, gender, hands=False, toes=False):
+    return HumanLoader(height, weight, gender, hands=hands, toes=toes).robot
 
 
 class HumanTestCase(unittest.TestCase):
@@ -43,6 +43,90 @@ class HumanTestCase(unittest.TestCase):
                     com = model.inertias[model.getJointId(joint)].lever[1]
                     top = model.jointPlacements[model.getJointId(end)].translation[1]
                     self.assertTrue(0 < com < top, (com, top))
+
+
+class HumanWithToesTestCase(unittest.TestCase):
+    def test_no_toes_unless_asked(self):
+        for hands, nq in ((False, 43), (True, 83)):
+            self.assertEqual(HumanLoader(hands=hands).robot.model.nq, nq)
+            self.assertEqual(HumanLoader(hands=hands, toes=True).robot.model.nq, nq + 2)
+
+    def test_the_rest_of_the_person_is_the_same(self):
+        """The URDFs repeat each other: they must not drift apart."""
+        for subject in SUBJECTS:
+            for hands in (False, True):
+                model, full = (
+                    load(*subject, hands=hands, toes=toes).model
+                    for toes in (False, True)
+                )
+                names = list(model.names)
+                toes = ("left_mtp_Z", "right_mtp_Z")
+                self.assertEqual(names, [n for n in full.names if n not in toes])
+                for i, name in enumerate(names):
+                    j = full.getJointId(name)
+                    with self.subTest(subject=subject, hands=hands, joint=name):
+                        self.assertEqual(
+                            names[model.parents[i]], full.names[full.parents[j]]
+                        )
+                        self.assertTrue(
+                            model.jointPlacements[i].isApprox(full.jointPlacements[j])
+                        )
+                        if not name.endswith("_ankle_X"):
+                            self.assertTrue(
+                                model.inertias[i].isApprox(full.inertias[j])
+                            )
+
+    def test_at_zero_the_foot_is_the_foot_without_toes(self):
+        for subject in SUBJECTS[1:]:
+            foot, full = (load(*subject, toes=toes).model for toes in (False, True))
+            for side in ("left", "right"):
+                i, j = (m.getJointId(f"{side}_ankle_X") for m in (foot, full))
+                toes = full.getJointId(f"{side}_mtp_Z")
+                self.assertEqual(full.parents[toes], j)
+                whole = full.inertias[j] + full.jointPlacements[toes].act(
+                    full.inertias[toes]
+                )
+                self.assertTrue(whole.isApprox(foot.inertias[i], 1e-9))
+
+    def test_both_parts_of_the_foot_are_physical_at_every_size(self):
+        for subject in SUBJECTS:
+            model = load(*subject, toes=True).model
+            for name in ("left_ankle_X", "right_ankle_X", "left_mtp_Z", "right_mtp_Z"):
+                with self.subTest(subject=subject, joint=name):
+                    inertia = model.inertias[model.getJointId(name)]
+                    small, middle, large = np.linalg.eigvalsh(inertia.inertia)
+                    self.assertGreater(inertia.mass, 0)
+                    self.assertGreater(small, 0)
+                    self.assertGreaterEqual(small + middle, large)
+
+    def test_the_toes_go_up(self):
+        """And their mesh starts at their joint, where the rest of the foot's ends."""
+        for height, weight, gender in SUBJECTS:
+            robot = load(height, weight, gender, toes=True)
+            model, data = robot.model, robot.model.createData()
+            length = (0.1447 if gender == "f" else 0.1497) * (height or 1.80)
+            for side in ("left", "right"):
+                foot, toes = (
+                    next(
+                        g
+                        for g in robot.visual_model.geometryObjects
+                        if g.name == f"{side}_{part}_0"
+                    )
+                    for part in ("foot", "toes")
+                )
+                joint = model.getJointId(f"{side}_mtp_Z")
+                self.assertEqual(toes.parentJoint, joint)
+                self.assertEqual(foot.parentJoint, model.parents[joint])
+                np.testing.assert_allclose(foot.meshScale, length / 40.5, rtol=1e-4)
+                np.testing.assert_allclose(toes.meshScale, length / 40.5, rtol=1e-4)
+                q = pin.neutral(model)
+                q[model.joints[joint].idx_q] = 0.5
+                pin.forwardKinematics(model, data, q)
+                ankle = data.oMi[model.parents[joint]]
+                tip = ankle.actInv(data.oMi[joint].act(np.array([0.3 * length, 0, 0])))
+                self.assertGreater(
+                    tip[1], model.jointPlacements[joint].translation[1] + 0.02
+                )
 
 
 class HumanWithHandsTestCase(unittest.TestCase):

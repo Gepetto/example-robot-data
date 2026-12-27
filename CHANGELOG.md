@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Added
 
 - human: the fingers, 20 joints a hand, with `HumanLoader(..., hands=True)` or `load("human_with_hands")`
+- human: the toes, one joint a foot, with `HumanLoader(..., toes=True)` or `load("human_with_toes")`; both with `load("human_with_hands_and_toes")`
 
 ### Fixed
 
