@@ -16,6 +16,23 @@ def load(height, weight, gender, hands):
     return HumanLoader(height, weight, gender, hands=hands).robot
 
 
+class HumanTestCase(unittest.TestCase):
+    def test_the_shoulders_are_as_far_below_the_neck_as_people_s_are(self):
+        """0.090 of stature, +- 0.006, on 18 people measured by motion capture."""
+        for height, weight, gender in SUBJECTS:
+            model = load(height, weight, gender, hands=False).model
+            clavicle, shoulder, neck = (
+                model.jointPlacements[model.getJointId(name)].translation[1]
+                for name in (
+                    "left_clavicle_joint_X",
+                    "left_shoulder_Z",
+                    "middle_cervical_Z",
+                )
+            )
+            below = (neck - clavicle - shoulder) / (height or 1.80)
+            self.assertTrue(0.078 < below < 0.102, below)
+
+
 class HumanWithHandsTestCase(unittest.TestCase):
     def test_no_hands_unless_asked(self):
         self.assertEqual(HumanLoader().robot.model.nq, 43)

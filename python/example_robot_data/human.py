@@ -881,7 +881,9 @@ class HumanLoader(RobotLoader):
                 # L5/S1 to C7/T1, is unchanged at 0.2497 H (f) / 0.2627 H (m).
                 0.0776 if gender == "f" else 0.0839,  # L_abdomen, L5/S1 to T12/L1
                 0.1721 if gender == "f" else 0.1788,  # L_thorax, T12/L1 to C7/T1
-                0.0821 if gender == "f" else 0.0980,  # from SUPR to XYPH (De Leva 1996)
+                # From T12/L1 to SUPR, where the clavicles start: SUPR to XYPH (0.0821 H
+                # (f) / 0.0980 H (m), De Leva 1996), and what T12/L1 is below XYPH.
+                0.1228 if gender == "f" else 0.1378,
                 0.1510 if gender == "f" else 0.1531,  # L_upperarm (Dumas 2007)
                 0.1534 if gender == "f" else 0.1593,  # L_lowerarm (Dumas 2007)
                 0.2354 if gender == "f" else 0.2441,  # L_upperleg (Dumas 2007)

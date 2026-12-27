@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - human: the fingers, 20 joints a hand, with `HumanLoader(..., hands=True)` or `load("human_with_hands")`
 
+### Fixed
+
+- human: the shoulders of a scaled model, 7 cm too low since the thoracolumbar joint was lowered ([#387](https://github.com/Gepetto/example-robot-data/pull/387))
+
 ## [6.0.0] - 2026-10-30
 
 ### Changed
