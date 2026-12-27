@@ -1,3 +1,5 @@
+import typing
+
 import numpy as np
 import pinocchio as pin
 
@@ -17,6 +19,53 @@ class HumanLoader(RobotLoader):
             [0, 1, 0],
         ]
     )
+    # The hand of get_dict_inertial_param, from the wrist to the middle fingertip,
+    # as a fraction of stature.
+    hand_length: typing.ClassVar = {"f": 0.0989, "m": 0.1014}
+    # Each digit in hand lengths: where its first joint is in the right hand's frame
+    # (X palmar, Y proximal along the third metacarpal, Z radial), then the lengths of
+    # its three bones, from "A linkage representation of the human hand skeletal
+    # system using CT hand scan images", Applied Sciences 2021, 11(13), 5857, tables 2
+    # and 3. That study also uses the hand's breadth, taken here as 0.47 hand length,
+    # the value at which its two tables agree. The left hand mirrors the right one.
+    hand_digits: typing.ClassVar = {
+        "thumb": ((0.126313, -0.110, 0.101370), (0.233, 0.179, 0.137)),
+        "index": ((0.022587, -0.461, 0.122007), (0.231, 0.128, 0.109)),
+        "middle": ((0.0, -0.458, 0.0), (0.258, 0.151, 0.116)),
+        "ring": ((0.009736, -0.421, -0.101224), (0.241, 0.145, 0.118)),
+        "pinky": ((0.018618, -0.380, -0.196075), (0.192, 0.100, 0.105)),
+    }
+
+    # The index finger's breadth and depth at its PIP and DIP joints, in hand lengths:
+    # callipers on 100 adults, "A three-dimensional anthropometric solid model of the
+    # hand based on landmark measurements", Ergonomics 2008, 51(4), table 3 (19.4 x 17.8
+    # and 17.0 x 14.0 mm for a hand of 178.1 mm).
+    finger_section: typing.ClassVar = {"pip": (0.1089, 0.0999), "dip": (0.0955, 0.0786)}
+    # The other fingers' over the index finger's (US Army database, table 1 there):
+    # (PIP breadth, PIP depth, DIP breadth, DIP depth). The thumb, which it leaves out,
+    # is given the index finger's.
+    finger_section_ratios: typing.ClassVar = {
+        "thumb": (1.0, 1.0, 1.0, 1.0),
+        "index": (1.0, 1.0, 1.0, 1.0),
+        "middle": (1.01, 1.03, 1.00, 1.03),
+        "ring": (0.94, 0.97, 0.93, 0.97),
+        "pinky": (0.82, 0.86, 0.85, 0.88),
+    }
+    # A hand's volume, in hand lengths cubed: the default person's, 0.45 kg at the
+    # 1160 kg/m3 of Dempster 1955. It shares the hand's mass with the fingers.
+    hand_volume = 0.0638
+
+    # The toes, all five in one, as foot_mesh.STL has them, in foot lengths: their joint
+    # from the ankle (X forward, Y up), at 0.70 of the foot from the heel and halfway
+    # through it there; then, from that joint, their centre of mass, and their inertia
+    # about it per unit of mass. Their part of the foot's mass is their part of its
+    # volume.
+    toes_joint: typing.ClassVar = np.array([0.4645, -0.1731, 0.0])
+    toes_mass = 0.183
+    toes_com: typing.ClassVar = np.array([0.0982, -0.0302, 0.0])
+    toes_inertia: typing.ClassVar = np.array(
+        [[0.01157, 0.00091, 0.0], [0.00091, 0.01325, 0.0], [0.0, 0.0, 0.00707]]
+    )
 
     def __init__(
         self,
@@ -24,6 +73,8 @@ class HumanLoader(RobotLoader):
         weight: float | None = None,
         gender: str = "m",
         verbose: bool = False,
+        hands: bool = False,
+        toes: bool = False,
     ):
         """
         Initialize the robot loader with optional scaling and configuration parameters. The scaling of the model is based on Dumas 2007, except for the
@@ -33,11 +84,18 @@ class HumanLoader(RobotLoader):
             weight (float, optional): The weight to scale the robot model to. If None, uses the default weight in the urdf 75kg.
             gender (str, optional): The gender specification for scaling, default is 'm'.
             verbose (bool, optional): If True, enables verbose output. Default is False.
+            hands (bool, optional): If True, the fingers move: 20 more joints a hand, right after its wrist in the configuration. Default is False.
+            toes (bool, optional): If True, the toes move: 1 more joint a foot, right after its ankle in the configuration. Default is False.
         Behavior:
             - Calls the base loader's initializer.
             - If height or weight is provided, scales the robot model accordingly.
             - The free-flyer is present, it enforces its orientation and reapplies joint limits.
         """
+
+        self.hands, self.toes = hands, toes
+        if hands or toes:
+            parts = ["hands"] * hands + ["toes"] * toes
+            self.urdf_filename = f"human_with_{'_and_'.join(parts)}.urdf"
 
         # call base loader
         super().__init__(verbose=verbose)
@@ -283,7 +341,7 @@ class HumanLoader(RobotLoader):
                 )
                 dict_sgmt["com"] = np.round(
                     (
-                        np.array([-0.016, -0.4512, -0.006])
+                        np.array([-0.016, 0.4512, -0.006])
                         if gender == "f"
                         else np.array([-0.036, 0.4502, -0.002])
                     )
@@ -838,7 +896,9 @@ class HumanLoader(RobotLoader):
                 # L5/S1 to C7/T1, is unchanged at 0.2497 H (f) / 0.2627 H (m).
                 0.0776 if gender == "f" else 0.0839,  # L_abdomen, L5/S1 to T12/L1
                 0.1721 if gender == "f" else 0.1788,  # L_thorax, T12/L1 to C7/T1
-                0.0821 if gender == "f" else 0.0980,  # from SUPR to XYPH (De Leva 1996)
+                # From T12/L1 to SUPR, where the clavicles start: SUPR to XYPH (0.0821 H
+                # (f) / 0.0980 H (m), De Leva 1996), and what T12/L1 is below XYPH.
+                0.1228 if gender == "f" else 0.1378,
                 0.1510 if gender == "f" else 0.1531,  # L_upperarm (Dumas 2007)
                 0.1534 if gender == "f" else 0.1593,  # L_lowerarm (Dumas 2007)
                 0.2354 if gender == "f" else 0.2441,  # L_upperleg (Dumas 2007)
@@ -1277,6 +1337,132 @@ class HumanLoader(RobotLoader):
 
         return dict(zip(meshes_names, scales))
 
+    @classmethod
+    def get_dict_finger_sizes(cls, height: float, gender: str = "m") -> dict:
+        """
+        Each finger link's (depth, length, breadth): along its X, Y and Z axes.
+        A bone is as thick as its joints are, on average; the thumb, all along.
+        """
+        hand = cls.hand_length["f" if gender == "f" else "m"] * height
+        sizes = {}
+        for digit, (_, bones) in cls.hand_digits.items():
+            names = ("proximal", "middle", "distal")
+            pip, dip = (np.array(cls.finger_section[joint]) for joint in ("pip", "dip"))
+            ratios = cls.finger_section_ratios[digit]
+            pip, dip = pip * ratios[:2], dip * ratios[2:]
+            sections = (pip, (pip + dip) / 2, dip)
+            if digit == "thumb":
+                names, sections = ("metacarpal", "proximal", "distal"), (pip, pip, pip)
+            for name, bone, (breadth, depth) in zip(names, bones, sections):
+                for side in ("left", "right"):
+                    sizes[f"{side}_{digit}_{name}"] = hand * np.array(
+                        [depth, bone, breadth]
+                    )
+        return sizes
+
+    @classmethod
+    def get_dict_hand_inertias(
+        cls, height: float, weight: float, gender: str = "m"
+    ) -> dict:
+        """
+        The inertias of the fingers' links, cylinders of elliptical section, and of the
+        palm, a box from the wrist to the knuckles with the rest of the hand's mass:
+        together they weigh what the hand does without fingers. Not rounded: a finger's
+        last link weighs a few grams.
+        """
+        hand = cls.hand_length["f" if gender == "f" else "m"] * height
+        segments, _ = cls.get_dict_inertial_param(height, weight, gender)
+        density = segments["left_hand"]["mass"] / (cls.hand_volume * hand**3)
+        inertias, palm_volume = {}, cls.hand_volume * hand**3
+        for name, size in cls.get_dict_finger_sizes(height, gender).items():
+            depth, length, breadth = size
+            volume = np.pi / 4 * np.prod(size)
+            palm_volume -= volume / 2  # it lists both hands' fingers
+            moments = [
+                breadth**2 / 16 + length**2 / 12,
+                (depth**2 + breadth**2) / 16,
+                depth**2 / 16 + length**2 / 12,
+            ]
+            mass = density * volume
+            inertias[name] = pin.Inertia(
+                mass, np.array([0, -length / 2, 0]), mass * np.diag(moments)
+            )
+        digits = cls.hand_digits
+        length, breadth = -digits["middle"][0][1] * hand, 0.47 * hand
+        depth = palm_volume / (length * breadth)
+        centre = (digits["index"][0][2] + digits["pinky"][0][2]) / 2 * hand
+        mass = density * palm_volume
+        moments = [
+            (length**2 + breadth**2) / 12,
+            (depth**2 + breadth**2) / 12,
+            (depth**2 + length**2) / 12,
+        ]
+        for side, mirror in (("left", -1), ("right", 1)):
+            inertias[f"{side}_hand"] = pin.Inertia(
+                mass,
+                np.array([0, -length / 2, mirror * centre]),
+                mass * np.diag(moments),
+            )
+        return inertias
+
+    @classmethod
+    def get_dict_hand_meshes_scale(cls, height: float, gender: str = "m") -> dict:
+        """The scales of the palms' and the fingers' meshes, with hands."""
+        hand = cls.hand_length["f" if gender == "f" else "m"] * height
+        # palm mesh is that of a hand 30 long, finger mesh a bone 10 x 10 x 10
+        scales = {f"{side}_hand_0": np.full(3, hand / 30) for side in ("left", "right")}
+        for name, size in cls.get_dict_finger_sizes(height, gender).items():
+            scales[f"{name}_0"] = size / 10
+        return scales
+
+    @classmethod
+    def get_dict_finger_placements(cls, height: float, gender: str = "m") -> dict:
+        """
+        The placements of the fingers' joints, and of the fingertips, in their parent.
+        Not rounded to the millimetre as the body's are: the last bones are 2 cm long.
+        """
+        length = cls.hand_length["f" if gender == "f" else "m"] * height
+        placements = {}
+        for side, mirror in (("left", [1, 1, -1]), ("right", [1, 1, 1])):
+            for digit, (base, bones) in cls.hand_digits.items():
+                joints = (
+                    ("cmc_Z", "mcp_Z", "ip_Z")
+                    if digit == "thumb"
+                    else ("mcp_Z", "pip_Z", "dip_Z")
+                )
+                first, *others = (f"{side}_{digit}_{j}" for j in (*joints, "tip"))
+                placements[first] = length * np.multiply(base, mirror)
+                for name, bone in zip(others, bones):
+                    placements[name] = np.array([0, -length * bone, 0])
+        return placements
+
+    @classmethod
+    def get_dict_foot_inertias(
+        cls, height: float, weight: float, gender: str = "m"
+    ) -> dict:
+        """
+        The inertias of the toes and of the rest of the foot, with toes: together, at
+        zero, that of the foot without them.
+        """
+        segments, lengths = cls.get_dict_inertial_param(height, weight, gender)
+        inertias = {}
+        for side in ("left", "right"):
+            foot, length = segments[f"{side}_foot"], lengths[f"{side}_foot_0"]
+            xx, xy, xz, yy, yz, zz = foot["inertia"]
+            whole = pin.Inertia(
+                foot["mass"],
+                foot["com"],
+                np.array([[xx, xy, xz], [xy, yy, yz], [xz, yz, zz]]),
+            )
+            mass = cls.toes_mass * foot["mass"]
+            toes = pin.Inertia(
+                mass, cls.toes_com * length, mass * length**2 * cls.toes_inertia
+            )
+            joint = pin.SE3(np.eye(3), cls.toes_joint * length)
+            inertias[f"{side}_toes"] = toes
+            inertias[f"{side}_foot"] = whole - joint.act(toes)
+        return inertias
+
     def _scale_pin_model(
         self,
         model: pin.Model,
@@ -1302,6 +1488,15 @@ class HumanLoader(RobotLoader):
             I_mat = np.array([[Ixx, Ixy, Ixz], [Ixy, Iyy, Iyz], [Ixz, Iyz, Izz]])
             model.inertias[b_id] = pin.Inertia(P["mass"], P["com"], I_mat)
 
+        parts = {}
+        if self.hands:
+            parts.update(self.get_dict_hand_inertias(height, weight, gender))
+        if self.toes:
+            parts.update(self.get_dict_foot_inertias(height, weight, gender))
+        for name, inertia in parts.items():
+            joint = model.frames[model.getFrameId(name)].parentJoint
+            model.inertias[joint] = inertia
+
         # apply joint placements
         for j, pos in joints.items():
             j_id = model.getJointId(j)
@@ -1309,7 +1504,29 @@ class HumanLoader(RobotLoader):
             M.translation = pos
             model.jointPlacements[j_id] = M
 
+        if self.hands:
+            for name, pos in self.get_dict_finger_placements(height, gender).items():
+                if name.endswith("_tip"):  # a link fixed to the last bone
+                    for frame in (name, f"{name}_joint"):
+                        model.frames[
+                            model.getFrameId(frame)
+                        ].placement.translation = pos
+                else:
+                    model.jointPlacements[model.getJointId(name)].translation = pos
+
+        if self.toes:
+            foot = sgt_lengths["left_foot_0"]
+            for side in ("left", "right"):
+                joint = model.getJointId(f"{side}_mtp_Z")
+                model.jointPlacements[joint].translation = self.toes_joint * foot
+
         # scale visuals
+        if self.hands:
+            scales.update(self.get_dict_hand_meshes_scale(height, gender))
+        if self.toes:  # the foot's mesh, 40.5 long, in two
+            for side in ("left", "right"):
+                for part in ("foot", "toes"):
+                    scales[f"{side}_{part}_0"] = np.full(3, foot / 40.5)
         assert len(visual_model.geometryObjects.tolist()) == len(scales)
         for geom_obj in visual_model.geometryObjects:
             urdf_scale = np.asarray(geom_obj.meshScale, dtype=float).copy()
@@ -1325,3 +1542,42 @@ class HumanLoader(RobotLoader):
                     * scales[geom_obj.name][1]
                     / urdf_scale[1]
                 )
+
+
+class HumanWithHandsLoader(HumanLoader):
+    """HumanLoader with hands=True, for load("human_with_hands")."""
+
+    def __init__(
+        self,
+        height: float | None = None,
+        weight: float | None = None,
+        gender: str = "m",
+        verbose: bool = False,
+    ):
+        super().__init__(height, weight, gender, verbose, hands=True)
+
+
+class HumanWithToesLoader(HumanLoader):
+    """HumanLoader with toes=True, for load("human_with_toes")."""
+
+    def __init__(
+        self,
+        height: float | None = None,
+        weight: float | None = None,
+        gender: str = "m",
+        verbose: bool = False,
+    ):
+        super().__init__(height, weight, gender, verbose, toes=True)
+
+
+class HumanWithHandsAndToesLoader(HumanLoader):
+    """HumanLoader with both, for load("human_with_hands_and_toes")."""
+
+    def __init__(
+        self,
+        height: float | None = None,
+        weight: float | None = None,
+        gender: str = "m",
+        verbose: bool = False,
+    ):
+        super().__init__(height, weight, gender, verbose, hands=True, toes=True)

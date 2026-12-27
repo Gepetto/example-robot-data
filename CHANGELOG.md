@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+
+- human: the fingers, 20 joints a hand, with `HumanLoader(..., hands=True)` or `load("human_with_hands")`
+- human: the toes, one joint a foot, with `HumanLoader(..., toes=True)` or `load("human_with_toes")`; both with `load("human_with_hands_and_toes")`
+
+### Fixed
+
+- human: the shoulders of a scaled model, 7 cm too low since the thoracolumbar joint was lowered ([#387](https://github.com/Gepetto/example-robot-data/pull/387))
+- human: the abdomen's centre of mass of a scaled woman, which was under L5/S1, in the pelvis
+
 ## [6.0.0] - 2026-10-30
 
 ### Changed
