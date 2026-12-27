@@ -348,10 +348,9 @@
             <inertia ixx="0.000386822" ixy="0" ixz="0" iyy="0.0002392" iyz="0" izz="0.000229198" />
         </inertial>
         <visual>
-            <origin xyz="-0.0 0.00 -0.00" rpy="0 -0 0" />
+            <origin xyz="0 0 0" rpy="0 3.14159265 0" />
             <geometry>
-		        <mesh filename="package://example-robot-data/robots/human_description/meshes/hand_mesh.STL" scale="0.0061 0.0061 0.0061"/>
-                <!--<box size="0.03 0.085239 0.06" />-->
+                <mesh filename="package://example-robot-data/robots/human_description/meshes/palm_mesh.STL" scale="0.006084 0.006084 0.006084"/>
             </geometry>
             <material name="body_color_L"/>
         </visual>
@@ -377,6 +376,13 @@
             <origin xyz="0 -0.021264 0" rpy="0 -0 0" />
             <inertia ixx="2.46305e-06" ixy="0" ixz="0" iyy="6.38512e-07" iyz="0" izz="2.40811e-06" />
         </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 -0 0" />
+            <geometry>
+                <mesh filename="package://example-robot-data/robots/human_description/meshes/finger_mesh.STL" scale="0.001823 0.004253 0.001988"/>
+            </geometry>
+            <material name="body_color_L"/>
+        </visual>
     </link>
     <joint name="left_thumb_mcp_Z" type="revolute">
         <origin xyz="0 -0.042527 0" rpy="0 -0 0" />
@@ -391,6 +397,13 @@
             <origin xyz="0 -0.016336 0" rpy="0 -0 0" />
             <inertia ixx="1.22593e-06" ixy="0" ixz="0" iyy="4.90531e-07" iyz="0" izz="1.18372e-06" />
         </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 -0 0" />
+            <geometry>
+                <mesh filename="package://example-robot-data/robots/human_description/meshes/finger_mesh.STL" scale="0.001823 0.003267 0.001988"/>
+            </geometry>
+            <material name="body_color_L"/>
+        </visual>
     </link>
     <joint name="left_thumb_ip_Z" type="revolute">
         <origin xyz="0 -0.032671 0" rpy="0 -0 0" />
@@ -405,6 +418,13 @@
             <origin xyz="0 -0.012503 0" rpy="0 -0 0" />
             <inertia ixx="6.34076e-07" ixy="0" ixz="0" iyy="3.75434e-07" iyz="0" izz="6.01771e-07" />
         </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 -0 0" />
+            <geometry>
+                <mesh filename="package://example-robot-data/robots/human_description/meshes/finger_mesh.STL" scale="0.001823 0.002501 0.001988"/>
+            </geometry>
+            <material name="body_color_L"/>
+        </visual>
     </link>
     <joint name="left_thumb_tip_joint" type="fixed">
         <origin xyz="0 -0.025005 0" rpy="0 -0 0" />
@@ -433,6 +453,13 @@
             <origin xyz="0 -0.021081 0" rpy="0 -0 0" />
             <inertia ixx="2.40605e-06" ixy="0" ixz="0" iyy="6.33031e-07" iyz="0" izz="2.35157e-06" />
         </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 -0 0" />
+            <geometry>
+                <mesh filename="package://example-robot-data/robots/human_description/meshes/finger_mesh.STL" scale="0.001823 0.004216 0.001988"/>
+            </geometry>
+            <material name="body_color_L"/>
+        </visual>
     </link>
     <joint name="left_index_pip_Z" type="revolute">
         <origin xyz="0 -0.042162 0" rpy="0 -0 0" />
@@ -447,6 +474,13 @@
             <origin xyz="0 -0.011681 0" rpy="0 -0 0" />
             <inertia ixx="4.34833e-07" ixy="0" ixz="0" iyy="2.47922e-07" iyz="0" izz="4.01446e-07" />
         </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 -0 0" />
+            <geometry>
+                <mesh filename="package://example-robot-data/robots/human_description/meshes/finger_mesh.STL" scale="0.001629 0.002336 0.001865"/>
+            </geometry>
+            <material name="body_color_L"/>
+        </visual>
     </link>
     <joint name="left_index_dip_Z" type="revolute">
         <origin xyz="0 -0.023363 0" rpy="0 -0 0" />
@@ -461,6 +495,13 @@
             <origin xyz="0 -0.009947 0" rpy="0 -0 0" />
             <inertia ixx="2.35563e-07" ixy="0" ixz="0" iyy="1.4437e-07" iyz="0" izz="2.07797e-07" />
         </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 -0 0" />
+            <geometry>
+                <mesh filename="package://example-robot-data/robots/human_description/meshes/finger_mesh.STL" scale="0.001435 0.001989 0.001743"/>
+            </geometry>
+            <material name="body_color_L"/>
+        </visual>
     </link>
     <joint name="left_index_tip_joint" type="fixed">
         <origin xyz="0 -0.019895 0" rpy="0 -0 0" />
@@ -489,6 +530,13 @@
             <origin xyz="0 -0.023545 0" rpy="0 -0 0" />
             <inertia ixx="3.39647e-06" ixy="0" ixz="0" iyy="7.64012e-07" iyz="0" izz="3.34563e-06" />
         </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 -0 0" />
+            <geometry>
+                <mesh filename="package://example-robot-data/robots/human_description/meshes/finger_mesh.STL" scale="0.001878 0.004709 0.002008"/>
+            </geometry>
+            <material name="body_color_L"/>
+        </visual>
     </link>
     <joint name="left_middle_pip_Z" type="revolute">
         <origin xyz="0 -0.04709 0" rpy="0 -0 0" />
@@ -503,6 +551,13 @@
             <origin xyz="0 -0.01378 0" rpy="0 -0 0" />
             <inertia ixx="6.73752e-07" ixy="0" ixz="0" iyy="3.12665e-07" iyz="0" izz="6.39112e-07" />
         </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 -0 0" />
+            <geometry>
+                <mesh filename="package://example-robot-data/robots/human_description/meshes/finger_mesh.STL" scale="0.001678 0.002756 0.001875"/>
+            </geometry>
+            <material name="body_color_L"/>
+        </visual>
     </link>
     <joint name="left_middle_dip_Z" type="revolute">
         <origin xyz="0 -0.027561 0" rpy="0 -0 0" />
@@ -517,6 +572,13 @@
             <origin xyz="0 -0.010586 0" rpy="0 -0 0" />
             <inertia ixx="2.79935e-07" ixy="0" ixz="0" iyy="1.62142e-07" iyz="0" izz="2.53391e-07" />
         </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 -0 0" />
+            <geometry>
+                <mesh filename="package://example-robot-data/robots/human_description/meshes/finger_mesh.STL" scale="0.001478 0.002117 0.001743"/>
+            </geometry>
+            <material name="body_color_L"/>
+        </visual>
     </link>
     <joint name="left_middle_tip_joint" type="fixed">
         <origin xyz="0 -0.021172 0" rpy="0 -0 0" />
@@ -545,6 +607,13 @@
             <origin xyz="0 -0.021994 0" rpy="0 -0 0" />
             <inertia ixx="2.42427e-06" ixy="0" ixz="0" iyy="5.47859e-07" iyz="0" izz="2.39425e-06" />
         </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 -0 0" />
+            <geometry>
+                <mesh filename="package://example-robot-data/robots/human_description/meshes/finger_mesh.STL" scale="0.001769 0.004399 0.001868"/>
+            </geometry>
+            <material name="body_color_L"/>
+        </visual>
     </link>
     <joint name="left_ring_pip_Z" type="revolute">
         <origin xyz="0 -0.043987 0" rpy="0 -0 0" />
@@ -559,6 +628,13 @@
             <origin xyz="0 -0.013233 0" rpy="0 -0 0" />
             <inertia ixx="5.14456e-07" ixy="0" ixz="0" iyy="2.30197e-07" iyz="0" izz="4.9172e-07" />
         </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 -0 0" />
+            <geometry>
+                <mesh filename="package://example-robot-data/robots/human_description/meshes/finger_mesh.STL" scale="0.001580 0.002647 0.001745"/>
+            </geometry>
+            <material name="body_color_L"/>
+        </visual>
     </link>
     <joint name="left_ring_dip_Z" type="revolute">
         <origin xyz="0 -0.026465 0" rpy="0 -0 0" />
@@ -573,6 +649,13 @@
             <origin xyz="0 -0.010769 0" rpy="0 -0 0" />
             <inertia ixx="2.43796e-07" ixy="0" ixz="0" iyy="1.26269e-07" iyz="0" izz="2.24671e-07" />
         </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 -0 0" />
+            <geometry>
+                <mesh filename="package://example-robot-data/robots/human_description/meshes/finger_mesh.STL" scale="0.001392 0.002154 0.001621"/>
+            </geometry>
+            <material name="body_color_L"/>
+        </visual>
     </link>
     <joint name="left_ring_tip_joint" type="fixed">
         <origin xyz="0 -0.021537 0" rpy="0 -0 0" />
@@ -601,6 +684,13 @@
             <origin xyz="0 -0.017522 0" rpy="0 -0 0" />
             <inertia ixx="9.70564e-07" ixy="0" ixz="0" iyy="2.60885e-07" iyz="0" izz="9.60491e-07" />
         </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 -0 0" />
+            <geometry>
+                <mesh filename="package://example-robot-data/robots/human_description/meshes/finger_mesh.STL" scale="0.001568 0.003504 0.001630"/>
+            </geometry>
+            <material name="body_color_L"/>
+        </visual>
     </link>
     <joint name="left_pinky_pip_Z" type="revolute">
         <origin xyz="0 -0.035044 0" rpy="0 -0 0" />
@@ -615,6 +705,13 @@
             <origin xyz="0 -0.009126 0" rpy="0 -0 0" />
             <inertia ixx="1.57028e-07" ixy="0" ixz="0" iyy="1.0122e-07" iyz="0" izz="1.47479e-07" />
         </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 -0 0" />
+            <geometry>
+                <mesh filename="package://example-robot-data/robots/human_description/meshes/finger_mesh.STL" scale="0.001415 0.001825 0.001556"/>
+            </geometry>
+            <material name="body_color_L"/>
+        </visual>
     </link>
     <joint name="left_pinky_dip_Z" type="revolute">
         <origin xyz="0 -0.018252 0" rpy="0 -0 0" />
@@ -629,6 +726,13 @@
             <origin xyz="0 -0.009582 0" rpy="0 -0 0" />
             <inertia ixx="1.44765e-07" ixy="0" ixz="0" iyy="7.73387e-08" iyz="0" izz="1.3249e-07" />
         </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 -0 0" />
+            <geometry>
+                <mesh filename="package://example-robot-data/robots/human_description/meshes/finger_mesh.STL" scale="0.001262 0.001916 0.001482"/>
+            </geometry>
+            <material name="body_color_L"/>
+        </visual>
     </link>
     <joint name="left_pinky_tip_joint" type="fixed">
         <origin xyz="0 -0.019165 0" rpy="0 -0 0" />
@@ -752,10 +856,9 @@
             <inertia ixx="0.000386822" ixy="0" ixz="0" iyy="0.0002392" iyz="0" izz="0.000229198" />
         </inertial>
         <visual>
-            <origin xyz="-0.0 0.00 -0.00" rpy="0 -0 0" />
+            <origin xyz="0 0 0" rpy="0 -0 0" />
             <geometry>
-		        <mesh filename="package://example-robot-data/robots/human_description/meshes/hand_mesh.STL" scale="0.0061 0.0061 0.0061"/>
-                <!--<box size="0.03 0.085239 0.06" />-->
+                <mesh filename="package://example-robot-data/robots/human_description/meshes/palm_mesh.STL" scale="0.006084 0.006084 0.006084"/>
             </geometry>
             <material name="body_color_R"/>
         </visual>
@@ -781,6 +884,13 @@
             <origin xyz="0 -0.021264 0" rpy="0 -0 0" />
             <inertia ixx="2.46305e-06" ixy="0" ixz="0" iyy="6.38512e-07" iyz="0" izz="2.40811e-06" />
         </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 -0 0" />
+            <geometry>
+                <mesh filename="package://example-robot-data/robots/human_description/meshes/finger_mesh.STL" scale="0.001823 0.004253 0.001988"/>
+            </geometry>
+            <material name="body_color_R"/>
+        </visual>
     </link>
     <joint name="right_thumb_mcp_Z" type="revolute">
         <origin xyz="0 -0.042527 0" rpy="0 -0 0" />
@@ -795,6 +905,13 @@
             <origin xyz="0 -0.016336 0" rpy="0 -0 0" />
             <inertia ixx="1.22593e-06" ixy="0" ixz="0" iyy="4.90531e-07" iyz="0" izz="1.18372e-06" />
         </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 -0 0" />
+            <geometry>
+                <mesh filename="package://example-robot-data/robots/human_description/meshes/finger_mesh.STL" scale="0.001823 0.003267 0.001988"/>
+            </geometry>
+            <material name="body_color_R"/>
+        </visual>
     </link>
     <joint name="right_thumb_ip_Z" type="revolute">
         <origin xyz="0 -0.032671 0" rpy="0 -0 0" />
@@ -809,6 +926,13 @@
             <origin xyz="0 -0.012503 0" rpy="0 -0 0" />
             <inertia ixx="6.34076e-07" ixy="0" ixz="0" iyy="3.75434e-07" iyz="0" izz="6.01771e-07" />
         </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 -0 0" />
+            <geometry>
+                <mesh filename="package://example-robot-data/robots/human_description/meshes/finger_mesh.STL" scale="0.001823 0.002501 0.001988"/>
+            </geometry>
+            <material name="body_color_R"/>
+        </visual>
     </link>
     <joint name="right_thumb_tip_joint" type="fixed">
         <origin xyz="0 -0.025005 0" rpy="0 -0 0" />
@@ -837,6 +961,13 @@
             <origin xyz="0 -0.021081 0" rpy="0 -0 0" />
             <inertia ixx="2.40605e-06" ixy="0" ixz="0" iyy="6.33031e-07" iyz="0" izz="2.35157e-06" />
         </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 -0 0" />
+            <geometry>
+                <mesh filename="package://example-robot-data/robots/human_description/meshes/finger_mesh.STL" scale="0.001823 0.004216 0.001988"/>
+            </geometry>
+            <material name="body_color_R"/>
+        </visual>
     </link>
     <joint name="right_index_pip_Z" type="revolute">
         <origin xyz="0 -0.042162 0" rpy="0 -0 0" />
@@ -851,6 +982,13 @@
             <origin xyz="0 -0.011681 0" rpy="0 -0 0" />
             <inertia ixx="4.34833e-07" ixy="0" ixz="0" iyy="2.47922e-07" iyz="0" izz="4.01446e-07" />
         </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 -0 0" />
+            <geometry>
+                <mesh filename="package://example-robot-data/robots/human_description/meshes/finger_mesh.STL" scale="0.001629 0.002336 0.001865"/>
+            </geometry>
+            <material name="body_color_R"/>
+        </visual>
     </link>
     <joint name="right_index_dip_Z" type="revolute">
         <origin xyz="0 -0.023363 0" rpy="0 -0 0" />
@@ -865,6 +1003,13 @@
             <origin xyz="0 -0.009947 0" rpy="0 -0 0" />
             <inertia ixx="2.35563e-07" ixy="0" ixz="0" iyy="1.4437e-07" iyz="0" izz="2.07797e-07" />
         </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 -0 0" />
+            <geometry>
+                <mesh filename="package://example-robot-data/robots/human_description/meshes/finger_mesh.STL" scale="0.001435 0.001989 0.001743"/>
+            </geometry>
+            <material name="body_color_R"/>
+        </visual>
     </link>
     <joint name="right_index_tip_joint" type="fixed">
         <origin xyz="0 -0.019895 0" rpy="0 -0 0" />
@@ -893,6 +1038,13 @@
             <origin xyz="0 -0.023545 0" rpy="0 -0 0" />
             <inertia ixx="3.39647e-06" ixy="0" ixz="0" iyy="7.64012e-07" iyz="0" izz="3.34563e-06" />
         </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 -0 0" />
+            <geometry>
+                <mesh filename="package://example-robot-data/robots/human_description/meshes/finger_mesh.STL" scale="0.001878 0.004709 0.002008"/>
+            </geometry>
+            <material name="body_color_R"/>
+        </visual>
     </link>
     <joint name="right_middle_pip_Z" type="revolute">
         <origin xyz="0 -0.04709 0" rpy="0 -0 0" />
@@ -907,6 +1059,13 @@
             <origin xyz="0 -0.01378 0" rpy="0 -0 0" />
             <inertia ixx="6.73752e-07" ixy="0" ixz="0" iyy="3.12665e-07" iyz="0" izz="6.39112e-07" />
         </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 -0 0" />
+            <geometry>
+                <mesh filename="package://example-robot-data/robots/human_description/meshes/finger_mesh.STL" scale="0.001678 0.002756 0.001875"/>
+            </geometry>
+            <material name="body_color_R"/>
+        </visual>
     </link>
     <joint name="right_middle_dip_Z" type="revolute">
         <origin xyz="0 -0.027561 0" rpy="0 -0 0" />
@@ -921,6 +1080,13 @@
             <origin xyz="0 -0.010586 0" rpy="0 -0 0" />
             <inertia ixx="2.79935e-07" ixy="0" ixz="0" iyy="1.62142e-07" iyz="0" izz="2.53391e-07" />
         </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 -0 0" />
+            <geometry>
+                <mesh filename="package://example-robot-data/robots/human_description/meshes/finger_mesh.STL" scale="0.001478 0.002117 0.001743"/>
+            </geometry>
+            <material name="body_color_R"/>
+        </visual>
     </link>
     <joint name="right_middle_tip_joint" type="fixed">
         <origin xyz="0 -0.021172 0" rpy="0 -0 0" />
@@ -949,6 +1115,13 @@
             <origin xyz="0 -0.021994 0" rpy="0 -0 0" />
             <inertia ixx="2.42427e-06" ixy="0" ixz="0" iyy="5.47859e-07" iyz="0" izz="2.39425e-06" />
         </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 -0 0" />
+            <geometry>
+                <mesh filename="package://example-robot-data/robots/human_description/meshes/finger_mesh.STL" scale="0.001769 0.004399 0.001868"/>
+            </geometry>
+            <material name="body_color_R"/>
+        </visual>
     </link>
     <joint name="right_ring_pip_Z" type="revolute">
         <origin xyz="0 -0.043987 0" rpy="0 -0 0" />
@@ -963,6 +1136,13 @@
             <origin xyz="0 -0.013233 0" rpy="0 -0 0" />
             <inertia ixx="5.14456e-07" ixy="0" ixz="0" iyy="2.30197e-07" iyz="0" izz="4.9172e-07" />
         </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 -0 0" />
+            <geometry>
+                <mesh filename="package://example-robot-data/robots/human_description/meshes/finger_mesh.STL" scale="0.001580 0.002647 0.001745"/>
+            </geometry>
+            <material name="body_color_R"/>
+        </visual>
     </link>
     <joint name="right_ring_dip_Z" type="revolute">
         <origin xyz="0 -0.026465 0" rpy="0 -0 0" />
@@ -977,6 +1157,13 @@
             <origin xyz="0 -0.010769 0" rpy="0 -0 0" />
             <inertia ixx="2.43796e-07" ixy="0" ixz="0" iyy="1.26269e-07" iyz="0" izz="2.24671e-07" />
         </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 -0 0" />
+            <geometry>
+                <mesh filename="package://example-robot-data/robots/human_description/meshes/finger_mesh.STL" scale="0.001392 0.002154 0.001621"/>
+            </geometry>
+            <material name="body_color_R"/>
+        </visual>
     </link>
     <joint name="right_ring_tip_joint" type="fixed">
         <origin xyz="0 -0.021537 0" rpy="0 -0 0" />
@@ -1005,6 +1192,13 @@
             <origin xyz="0 -0.017522 0" rpy="0 -0 0" />
             <inertia ixx="9.70564e-07" ixy="0" ixz="0" iyy="2.60885e-07" iyz="0" izz="9.60491e-07" />
         </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 -0 0" />
+            <geometry>
+                <mesh filename="package://example-robot-data/robots/human_description/meshes/finger_mesh.STL" scale="0.001568 0.003504 0.001630"/>
+            </geometry>
+            <material name="body_color_R"/>
+        </visual>
     </link>
     <joint name="right_pinky_pip_Z" type="revolute">
         <origin xyz="0 -0.035044 0" rpy="0 -0 0" />
@@ -1019,6 +1213,13 @@
             <origin xyz="0 -0.009126 0" rpy="0 -0 0" />
             <inertia ixx="1.57028e-07" ixy="0" ixz="0" iyy="1.0122e-07" iyz="0" izz="1.47479e-07" />
         </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 -0 0" />
+            <geometry>
+                <mesh filename="package://example-robot-data/robots/human_description/meshes/finger_mesh.STL" scale="0.001415 0.001825 0.001556"/>
+            </geometry>
+            <material name="body_color_R"/>
+        </visual>
     </link>
     <joint name="right_pinky_dip_Z" type="revolute">
         <origin xyz="0 -0.018252 0" rpy="0 -0 0" />
@@ -1033,6 +1234,13 @@
             <origin xyz="0 -0.009582 0" rpy="0 -0 0" />
             <inertia ixx="1.44765e-07" ixy="0" ixz="0" iyy="7.73387e-08" iyz="0" izz="1.3249e-07" />
         </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 -0 0" />
+            <geometry>
+                <mesh filename="package://example-robot-data/robots/human_description/meshes/finger_mesh.STL" scale="0.001262 0.001916 0.001482"/>
+            </geometry>
+            <material name="body_color_R"/>
+        </visual>
     </link>
     <joint name="right_pinky_tip_joint" type="fixed">
         <origin xyz="0 -0.019165 0" rpy="0 -0 0" />

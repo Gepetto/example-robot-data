@@ -1389,6 +1389,16 @@ class HumanLoader(RobotLoader):
         return inertias
 
     @classmethod
+    def get_dict_hand_meshes_scale(cls, height: float, gender: str = "m") -> dict:
+        """The scales of the palms' and the fingers' meshes, with hands."""
+        hand = cls.hand_length["f" if gender == "f" else "m"] * height
+        # palm mesh is that of a hand 30 long, finger mesh a bone 10 x 10 x 10
+        scales = {f"{side}_hand_0": np.full(3, hand / 30) for side in ("left", "right")}
+        for name, size in cls.get_dict_finger_sizes(height, gender).items():
+            scales[f"{name}_0"] = size / 10
+        return scales
+
+    @classmethod
     def get_dict_finger_placements(cls, height: float, gender: str = "m") -> dict:
         """
         The placements of the fingers' joints, and of the fingertips, in their parent.
@@ -1459,6 +1469,8 @@ class HumanLoader(RobotLoader):
                     model.jointPlacements[model.getJointId(name)].translation = pos
 
         # scale visuals
+        if self.hands:
+            scales.update(self.get_dict_hand_meshes_scale(height, gender))
         assert len(visual_model.geometryObjects.tolist()) == len(scales)
         for geom_obj in visual_model.geometryObjects:
             urdf_scale = np.asarray(geom_obj.meshScale, dtype=float).copy()

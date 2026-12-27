@@ -157,6 +157,20 @@ class HumanWithHandsTestCase(unittest.TestCase):
                     self.assertGreater(small, 0)
                     self.assertGreaterEqual(small + middle, large)
 
+    def test_the_meshes_have_the_size_of_the_bones(self):
+        for height, weight, gender in SUBJECTS:
+            robot = load(height, weight, gender, hands=True)
+            sizes = HumanLoader.get_dict_finger_sizes(height or 1.80, gender)
+            meshes = {g.name: g for g in robot.visual_model.geometryObjects}
+            self.assertEqual(len(meshes), len(robot.visual_model.geometryObjects))
+            for name, size in sizes.items():
+                mesh = meshes[f"{name}_0"]
+                np.testing.assert_allclose(mesh.meshScale * 10, size, atol=2e-5)
+                self.assertEqual(
+                    mesh.parentJoint,
+                    robot.model.frames[robot.model.getFrameId(name)].parentJoint,
+                )
+
     def test_flexion_closes_the_hand_and_abduction_spreads_it(self):
         model = load(1.80, 75.0, "m", hands=True).model
         data = model.createData()
