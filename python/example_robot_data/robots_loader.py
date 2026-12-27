@@ -10,7 +10,7 @@ try:
 except ImportError:
     pass
 
-from .human import HumanLoader
+from .human import HumanLoader, HumanWithHandsLoader
 from .panda import PandaLoader, PandaLoaderCollision
 from .talos import (
     TalosArmLoader,
@@ -450,6 +450,7 @@ ROBOTS = {
     "hector": HectorLoader,
     "hextilt": HextiltLoader,
     "human": HumanLoader,
+    "human_with_hands": HumanWithHandsLoader,
     "hyq": HyQLoader,
     "icub": ICubLoader,
     "icub_reduced": ICubReducedLoader,

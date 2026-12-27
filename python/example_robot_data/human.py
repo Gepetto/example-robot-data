@@ -1,3 +1,5 @@
+import typing
+
 import numpy as np
 import pinocchio as pin
 
@@ -17,6 +19,22 @@ class HumanLoader(RobotLoader):
             [0, 1, 0],
         ]
     )
+    # The hand of get_dict_inertial_param, from the wrist to the middle fingertip,
+    # as a fraction of stature.
+    hand_length: typing.ClassVar = {"f": 0.0989, "m": 0.1014}
+    # Each digit in hand lengths: where its first joint is in the right hand's frame
+    # (X palmar, Y proximal along the third metacarpal, Z radial), then the lengths of
+    # its three bones, from "A linkage representation of the human hand skeletal
+    # system using CT hand scan images", Applied Sciences 2021, 11(13), 5857, tables 2
+    # and 3. That study also uses the hand's breadth, taken here as 0.47 hand length,
+    # the value at which its two tables agree. The left hand mirrors the right one.
+    hand_digits: typing.ClassVar = {
+        "thumb": ((0.126313, -0.110, 0.101370), (0.233, 0.179, 0.137)),
+        "index": ((0.022587, -0.461, 0.122007), (0.231, 0.128, 0.109)),
+        "middle": ((0.0, -0.458, 0.0), (0.258, 0.151, 0.116)),
+        "ring": ((0.009736, -0.421, -0.101224), (0.241, 0.145, 0.118)),
+        "pinky": ((0.018618, -0.380, -0.196075), (0.192, 0.100, 0.105)),
+    }
 
     def __init__(
         self,
@@ -24,6 +42,7 @@ class HumanLoader(RobotLoader):
         weight: float | None = None,
         gender: str = "m",
         verbose: bool = False,
+        hands: bool = False,
     ):
         """
         Initialize the robot loader with optional scaling and configuration parameters. The scaling of the model is based on Dumas 2007, except for the
@@ -33,11 +52,16 @@ class HumanLoader(RobotLoader):
             weight (float, optional): The weight to scale the robot model to. If None, uses the default weight in the urdf 75kg.
             gender (str, optional): The gender specification for scaling, default is 'm'.
             verbose (bool, optional): If True, enables verbose output. Default is False.
+            hands (bool, optional): If True, the fingers move: 20 more joints a hand, right after its wrist in the configuration. Default is False.
         Behavior:
             - Calls the base loader's initializer.
             - If height or weight is provided, scales the robot model accordingly.
             - The free-flyer is present, it enforces its orientation and reapplies joint limits.
         """
+
+        self.hands = hands
+        if hands:
+            self.urdf_filename = "human_with_hands.urdf"
 
         # call base loader
         super().__init__(verbose=verbose)
@@ -1277,6 +1301,27 @@ class HumanLoader(RobotLoader):
 
         return dict(zip(meshes_names, scales))
 
+    @classmethod
+    def get_dict_finger_placements(cls, height: float, gender: str = "m") -> dict:
+        """
+        The placements of the fingers' joints, and of the fingertips, in their parent.
+        Not rounded to the millimetre as the body's are: the last bones are 2 cm long.
+        """
+        length = cls.hand_length["f" if gender == "f" else "m"] * height
+        placements = {}
+        for side, mirror in (("left", [1, 1, -1]), ("right", [1, 1, 1])):
+            for digit, (base, bones) in cls.hand_digits.items():
+                joints = (
+                    ("cmc_Z", "mcp_Z", "ip_Z")
+                    if digit == "thumb"
+                    else ("mcp_Z", "pip_Z", "dip_Z")
+                )
+                first, *others = (f"{side}_{digit}_{j}" for j in (*joints, "tip"))
+                placements[first] = length * np.multiply(base, mirror)
+                for name, bone in zip(others, bones):
+                    placements[name] = np.array([0, -length * bone, 0])
+        return placements
+
     def _scale_pin_model(
         self,
         model: pin.Model,
@@ -1309,6 +1354,16 @@ class HumanLoader(RobotLoader):
             M.translation = pos
             model.jointPlacements[j_id] = M
 
+        if self.hands:
+            for name, pos in self.get_dict_finger_placements(height, gender).items():
+                if name.endswith("_tip"):  # a link fixed to the last bone
+                    for frame in (name, f"{name}_joint"):
+                        model.frames[
+                            model.getFrameId(frame)
+                        ].placement.translation = pos
+                else:
+                    model.jointPlacements[model.getJointId(name)].translation = pos
+
         # scale visuals
         assert len(visual_model.geometryObjects.tolist()) == len(scales)
         for geom_obj in visual_model.geometryObjects:
@@ -1325,3 +1380,16 @@ class HumanLoader(RobotLoader):
                     * scales[geom_obj.name][1]
                     / urdf_scale[1]
                 )
+
+
+class HumanWithHandsLoader(HumanLoader):
+    """HumanLoader with hands=True, for load("human_with_hands")."""
+
+    def __init__(
+        self,
+        height: float | None = None,
+        weight: float | None = None,
+        gender: str = "m",
+        verbose: bool = False,
+    ):
+        super().__init__(height, weight, gender, verbose, hands=True)

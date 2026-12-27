@@ -96,6 +96,9 @@ class RobotTestCase(unittest.TestCase):
     def test_human(self):
         self.check("human", 43, 42)
 
+    def test_human_with_hands(self):
+        self.check("human_with_hands", 83, 82)
+
     def test_hyq(self):
         self.check("hyq", 19, 18)
 
